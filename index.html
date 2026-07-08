@@ -712,6 +712,7 @@ function loadFirebase(done){
 var QUESTION_TIME = 20;         // sekund na pytanie
 var MAX_PTS = 1000;             // maks pkt za blyskawiczna poprawna odpowiedz
 var STAGE_MS = 3200;            // dlugosc cinematic przejscia etapu
+var MINIGAME_TIME = 25;         // sekund aktywnej gry w mini-grach
 
 /* Fullscreen przejscie etapu - wspolne dla hosta i graczy */
 var _lastStageSfx="";
@@ -1324,18 +1325,60 @@ function initPlayer(T, code){
     startBreakGame(game);
   }
 
-  /* dwie rozne mini-gry w przerwach: 1) Lapanie Promptow 2) AI czy Czlowiek? */
-  var breakIv=null, mgHit=null, mgRaf=0;
+  /* dwie rozne mini-gry w przerwach: 1) Lapanie Promptow 2) AI czy Czlowiek?
+     Przebieg: instrukcja (3 s) -> odliczanie 3-2-1 -> gra (MINIGAME_TIME s) -> wynik */
+  var breakIv=null, mgHit=null, mgRaf=0, mgT=[], _mgToken=0;
   function startBreakGame(game){
     if (breakIv){ clearInterval(breakIv); breakIv=null; }
     if (mgRaf){ cancelAnimationFrame(mgRaf); mgRaf=0; }
-    viewFresh("pbreak"+(st.planIdx==null?"x":st.planIdx));
-    if (game==="aihuman") startAiHumanGame(); else startPromptCatchGame();
+    mgT.forEach(clearTimeout); mgT=[];
+    mgHit=null;
+    var token=++_mgToken;
+    var isAi = game==="aihuman";
+    var info = isAi ? {
+      icon:"🤖", title:"AI czy Człowiek?",
+      goal:"Na ekranie pojawią się zadania. Zdecyduj błyskawicznie, kto powinien je wykonać - AI czy człowiek.",
+      plus:"+30 pkt za każdą dobrą decyzję",
+      avoid:"Zła odpowiedź = 0 pkt. Nie zastanawiaj się za długo - pytania lecą non stop!"
+    } : {
+      icon:"🟢", title:"Łapanie Promptów",
+      goal:"Z góry spadają hasła. Łap dobre, zanim znikną w murawie.",
+      plus:"+20 pkt za każde 🟢 (Prompt, ChatGPT, Claude, Gemini, AI, Automatyzacja)",
+      avoid:"-10 pkt za każde 🔴 (Spam, Chaos, Bug, Deadline, Literówka, Fake News) - omijaj je!"
+    };
+    // przerwana przerwa (host poszedl dalej) = nie odpalaj kolejnych krokow
+    function stillHere(){ return token===_mgToken && st && st.phase==="break"; }
+    // 1) instrukcja przez 3 sekundy
+    viewFresh("mgintro"+token);
+    app.innerHTML='<div class="card" style="text-align:center"><span class="eyebrow gold">⏱ ZA CHWILĘ: MINI-GRA</span>'+
+      '<div style="font-size:3.2rem;margin:8px 0;filter:drop-shadow(0 8px 18px rgba(0,0,0,.5))">'+info.icon+'</div>'+
+      '<h1>'+esc(info.title)+'</h1>'+
+      '<p class="lead" style="max-width:580px;margin:0 auto 6px">'+esc(info.goal)+'</p>'+
+      '<div class="note" style="text-align:left;max-width:560px;margin:14px auto">'+
+        '<b style="color:var(--volt)">✔ '+esc(info.plus)+'</b><br>'+
+        '<span style="color:#ff6b61;font-weight:700">✖ '+esc(info.avoid)+'</span>'+
+      '</div>'+
+      '<p class="muted">Masz <b>'+MINIGAME_TIME+' sekund</b>. Przygotuj się...</p></div>';
+    // 2) odliczanie 3-2-1, potem start gry
+    function countdown(n){
+      if (!stillHere()) return;
+      if (n<1){ if(isAi) startAiHumanGame(); else startPromptCatchGame(); return; }
+      sfxHost("tick");
+      viewFresh("mgcnt"+token+"_"+n);
+      app.innerHTML='<div class="card" style="text-align:center;min-height:55vh;display:flex;flex-direction:column;align-items:center;justify-content:center">'+
+        '<span class="eyebrow gold">'+esc(info.title)+'</span>'+
+        '<div class="stage-title" style="font-size:clamp(6rem,22vw,11rem);line-height:1">'+n+'</div>'+
+        '<p class="muted" style="letter-spacing:.3em;text-transform:uppercase;font-weight:800">przygotuj się</p></div>';
+      mgT.push(setTimeout(function(){ countdown(n-1); },1000));
+    }
+    mgT.push(setTimeout(function(){ countdown(3); },3000));
   }
 
   /* mini-gra 1: Lapanie Promptow - tapuj tylko zielone, unikaj czerwonych */
   function startPromptCatchGame(){
-    var DURATION=15, score=0, running=true, seconds=DURATION, elapsed=0;
+    viewFresh("mgrun"+_mgToken);
+    sfxHost("whistle");
+    var DURATION=MINIGAME_TIME, score=0, running=true, seconds=DURATION, elapsed=0;
     var GOOD=["Prompt","ChatGPT","Claude","Gemini","AI","Automatyzacja"];
     var BAD=["Spam","Chaos","Bug","Deadline","Liter\u00f3wka","Fake News"];
     app.innerHTML='<div class="card" style="text-align:center"><span class="eyebrow gold">&#129302; PRZERWA - MINI-GRA</span>'+
@@ -1403,7 +1446,9 @@ function initPlayer(T, code){
 
   /* mini-gra 2: AI czy Czlowiek? - blyskawiczne decyzje, pytanie za pytaniem */
   function startAiHumanGame(){
-    var seconds=15, good=0, running=true;
+    viewFresh("mgrun"+_mgToken);
+    sfxHost("whistle");
+    var seconds=MINIGAME_TIME, good=0, running=true;
     // [tekst, czy to zadanie dla AI]
     var TASKS=[
       ["Napisz posta na LinkedIn.", true],
@@ -1478,8 +1523,15 @@ function initPlayer(T, code){
   function endBreakGame(taps, mult){
     var bonus=taps*(mult||5);
     var me=players[myId]; if(me){ me.score=(me.score||0)+bonus; me.lastPts=bonus; T.set("players/"+myId, me); }
-    var msg=document.getElementById("mgmsg"); if(msg) msg.innerHTML="Koniec! Zdoby\u0142e\u015b <b>"+bonus+"</b> pkt dla dru\u017cyny. Czekaj na hosta...";
-    var b=document.getElementById("ball"); if(b) b.disabled=true;
+    // ekran wyniku - zostaje na ekranie do wznowienia turnieju przez hosta
+    sfxHost("reveal");
+    if (bonus>0) fxBurst(innerWidth/2, innerHeight*.35, 40, 6);
+    viewFresh("mgres"+_mgToken);
+    app.innerHTML='<div class="card" style="text-align:center"><span class="eyebrow gold">\u23f1 KONIEC MINI-GRY</span>'+
+      '<h1>Tw\u00f3j wynik</h1>'+
+      '<div class="lobby-count" style="margin:8px 0">+'+bonus+'</div>'+
+      '<p class="lead">punkt\u00f3w dla Twojej dru\u017cyny!</p>'+
+      '<p class="muted" id="mgmsg">Wracamy do turnieju - czekaj na prowadz\u0105cego...</p></div>';
   }
 
   var _pFinalFx=false;
