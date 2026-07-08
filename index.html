@@ -712,7 +712,6 @@ function loadFirebase(done){
 var QUESTION_TIME = 20;         // sekund na pytanie
 var MAX_PTS = 1000;             // maks pkt za blyskawiczna poprawna odpowiedz
 var STAGE_MS = 3200;            // dlugosc cinematic przejscia etapu
-var EXPECTED_PLAYERS = 50;      // przewidywana liczba graczy (licznik "X / 50" w lobby hosta)
 
 /* Fullscreen przejscie etapu - wspolne dla hosta i graczy */
 var _lastStageSfx="";
@@ -745,10 +744,10 @@ function buildRoundPlan(){
   var plan = [];
   plan.push({ type:"stage", key:"r16", name:"1/8 FINAŁU", sub:"Runda otwarcia" });
   plan.push({ type:"questions", items: shuffle([0,1,8].concat(hy.slice(0,2))) });
-  plan.push({ type:"minigame", game:"heading" });
+  plan.push({ type:"minigame", game:"prompts" });
   plan.push({ type:"stage", key:"qf", name:"ĆWIERĆFINAŁ", sub:"Robi się gorąco" });
   plan.push({ type:"questions", items: shuffle([2,3].concat(hy.slice(2,6))) });
-  plan.push({ type:"minigame", game:"juggle" });
+  plan.push({ type:"minigame", game:"aihuman" });
   plan.push({ type:"stage", key:"sf", name:"PÓŁFINAŁ", sub:"Coraz bliżej pucharu" });
   plan.push({ type:"questions", items: shuffle([4,5].concat(hy.slice(6,9))) });
   plan.push({ type:"stage", key:"f", name:"WIELKI FINAŁ", sub:"Wszystko albo nic" });
@@ -875,8 +874,8 @@ function initHost(T, code){
     app.innerHTML =
       '<div class="card"><span class="eyebrow gold">&#127967;&#65039; STADION SI\u0118 ZAPE\u0141NIA</span>'+
       '<h1>Zawodnicy wychodz\u0105 z tunelu na <span class="glow">muraw\u0119</span></h1>'+
-      '<div class="row" style="align-items:baseline;gap:18px;margin:4px 0 10px"><div class="lobby-count">'+pl.length+' <span style="font-size:.42em;color:var(--muted)">/ '+EXPECTED_PLAYERS+'</span></div>'+
-        '<div class="muted" style="font-weight:800;letter-spacing:.2em;text-transform:uppercase;font-size:.8rem">zg\u0142oszonych zawodnik\u00f3w</div></div>'+
+      '<div style="margin:4px 0 10px"><div class="muted" style="font-weight:800;letter-spacing:.2em;text-transform:uppercase;font-size:.8rem">&#9917; DO\u0141\u0104CZY\u0141O ZAWODNIK\u00d3W</div>'+
+        '<div class="lobby-count">'+pl.length+'</div></div>'+
       '<p class="lead">Ka\u017cdy trafia losowo do jednej z reprezentacji (miks dzia\u0142\u00f3w). Gdy sk\u0142ad kompletny - pierwszy gwizdek i zaczynamy!</p>'+
       '<div class="note"><b>Jak do\u0142\u0105czy\u0107 (gracze):</b> ten sam adres co Tw\u00f3j, z ko\u0144c\u00f3wk\u0105 <b>?mode=player</b> '+
         (firebaseReady()? ('oraz <b>&amp;code='+code+'</b>. Kod gry: <b>'+code+'</b>.') : '(tryb lokalny: otw\u00f3rz kolejne karty w <b>tej samej przegl\u0105darce</b>).')+'</div>'+
@@ -1083,13 +1082,13 @@ function initHost(T, code){
   function renderBreak(){
     viewFresh("break"+(st.planIdx==null?"x":st.planIdx));
     var game = st.game||"heading";
-    var label = game==="juggle" ? "Nie daj pi\u0142ce spa\u015b\u0107!" : "\u017bonglerka g\u0142\u00f3wkami";
+    var label = game==="aihuman" ? "AI czy Cz\u0142owiek?" : "\u0141apanie Prompt\u00f3w";
     app.innerHTML =
       hudHtml()+
       '<div class="card"><span class="eyebrow gold">&#9917; PRZERWA - STREFA MINI-GRY</span>'+
       '<h1>Mini-gra: <span class="glow">'+label+'</span></h1>'+
       '<p class="lead">Zawodnicy graj\u0105 teraz <b>na swoich laptopach</b> - kto zdob\u0119dzie wi\u0119cej, dorzuca punkty swojej reprezentacji. Ty mo\u017cesz odliczy\u0107 czas na g\u0142os.</p>'+
-      '<div class="trophy">'+(game==="juggle"?"&#129461;&#9917;":"&#9917;")+'</div>'+
+      '<div class="trophy">'+(game==="aihuman"?"&#129302;&#128100;":"&#129302;&#9917;")+'</div>'+
       renderTeamRankInline()+
       '<div class="hostbar"><button class="btn big" id="host-afterbreak">&#9654; Koniec przerwy - dalej</button></div></div>';
     var b=document.getElementById("host-afterbreak"); if(b) b.onclick=function(){ sfxHost("whistle"); advanceToBlock((st.planIdx==null?0:st.planIdx)+1); };
@@ -1325,81 +1324,154 @@ function initPlayer(T, code){
     startBreakGame(game);
   }
 
-  /* dwie rozne mini-gry w przerwach: 1) szybkie tapanie 2) podbijanie pilki */
+  /* dwie rozne mini-gry w przerwach: 1) Lapanie Promptow 2) AI czy Czlowiek? */
   var breakIv=null, mgHit=null, mgRaf=0;
   function startBreakGame(game){
     if (breakIv){ clearInterval(breakIv); breakIv=null; }
     if (mgRaf){ cancelAnimationFrame(mgRaf); mgRaf=0; }
     viewFresh("pbreak"+(st.planIdx==null?"x":st.planIdx));
-    if (game==="juggle") startJuggleGame(); else startTapGame();
+    if (game==="aihuman") startAiHumanGame(); else startPromptCatchGame();
   }
 
-  /* mini-gra 1 (bez zmian): tapuj pilke jak najszybciej */
-  function startTapGame(){
-    var seconds=15, taps=0, running=true;
-    app.innerHTML='<div class="card" style="text-align:center"><span class="eyebrow gold">&#9917; PRZERWA - MINI-GRA</span>'+
-      '<h1>\u017bonglerka (tap!)</h1><p class="lead">Klikaj pi\u0142k\u0119 albo naciskaj <b>SPACJ\u0118</b> jak najszybciej! Ka\u017cde trafienie to punkty dla Twojej dru\u017cyny.</p>'+
-      '<div style="text-align:center;margin:14px 0"><button id="ball" style="font-size:6rem;background:radial-gradient(closest-side, rgba(200,242,75,.18), transparent);border:none;border-radius:50%;padding:20px;cursor:pointer;transition:transform .08s;filter:drop-shadow(0 16px 30px rgba(0,0,0,.55))">&#9917;</button></div>'+
-      '<div class="kpi" style="justify-content:center"><div class="k"><b id="mgtaps">0</b><span>trafienia</span></div><div class="k"><b id="mgtime">'+seconds+'</b><span>sekund</span></div></div>'+
-      '<p class="muted" id="mgmsg">Graj do ko\u0144ca czasu!</p></div>';
-    var ball=document.getElementById("ball");
-    function hit(){ if(!running) return; taps++; var tEl=document.getElementById("mgtaps"); if(tEl) tEl.textContent=taps; if(ball){ ball.style.transform="scale(1.25)"; setTimeout(function(){ if(ball) ball.style.transform="scale(1)";},80); } sfxHost("tap"); }
-    mgHit = hit;
-    ball.onclick=hit;
-    ball.addEventListener("touchstart", function(e){ e.preventDefault(); hit(); }, {passive:false});
-    breakIv=setInterval(function(){ seconds--; var e=document.getElementById("mgtime"); if(e)e.textContent=seconds; if(seconds<=0){ clearInterval(breakIv); breakIv=null; running=false; mgHit=null; endBreakGame(taps,5); } },1000);
-  }
-
-  /* mini-gra 2 (NOWA): nie daj pilce spasc - podbijaj ja klikiem/tapem/SPACJA */
-  function startJuggleGame(){
-    var seconds=15, hits=0, running=true;
-    app.innerHTML='<div class="card" style="text-align:center"><span class="eyebrow gold">&#9917; PRZERWA - MINI-GRA</span>'+
-      '<h1>Nie daj pi\u0142ce spa\u015b\u0107!</h1><p class="lead">Klikaj/tapuj pi\u0142k\u0119 (albo <b>SPACJA</b>), \u017ceby j\u0105 podbija\u0107. Ka\u017cde podbicie to punkty dla Twojej dru\u017cyny!</p>'+
-      '<div id="mgfield" style="position:relative;height:52vh;min-height:300px;overflow:hidden;cursor:pointer;touch-action:manipulation;border:1px solid var(--edge);background:linear-gradient(180deg, rgba(10,16,28,.35) 0%, rgba(10,16,28,.35) 82%, rgba(37,192,92,.28) 83%, rgba(23,110,55,.4) 100%)">'+
-        '<div id="mgball" style="position:absolute;left:0;top:0;font-size:64px;line-height:1;will-change:transform;user-select:none;filter:drop-shadow(0 10px 16px rgba(0,0,0,.5))">&#9917;</div>'+
-      '</div>'+
-      '<div class="kpi" style="justify-content:center"><div class="k"><b id="mgtaps">0</b><span>podbicia</span></div><div class="k"><b id="mgtime">'+seconds+'</b><span>sekund</span></div></div>'+
-      '<p class="muted" id="mgmsg">Pi\u0142ka nie mo\u017ce dotkn\u0105\u0107 murawy!</p></div>';
-    var field=document.getElementById("mgfield"), ball=document.getElementById("mgball");
-    var B=64, W=field.clientWidth, H=field.clientHeight;
-    var x=(W-B)/2, y=H*0.12, vx=0, vy=0, G=2300, last=null;
-    function bounce(){
-      if(!running) return;
-      hits++; var el=document.getElementById("mgtaps"); if(el) el.textContent=hits;
-      vy=-Math.sqrt(2*G*Math.max(160,H*0.55));   // podbicie do ok. 55% wysokosci pola
-      vx+=(Math.random()-.5)*280;
-      sfxHost("tap");
-      ball.style.filter="drop-shadow(0 10px 16px rgba(0,0,0,.5)) brightness(1.6)";
-      setTimeout(function(){ if(ball) ball.style.filter="drop-shadow(0 10px 16px rgba(0,0,0,.5))"; },90);
+  /* mini-gra 1: Lapanie Promptow - tapuj tylko zielone, unikaj czerwonych */
+  function startPromptCatchGame(){
+    var DURATION=15, score=0, running=true, seconds=DURATION, elapsed=0;
+    var GOOD=["Prompt","ChatGPT","Claude","Gemini","AI","Automatyzacja"];
+    var BAD=["Spam","Chaos","Bug","Deadline","Liter\u00f3wka","Fake News"];
+    app.innerHTML='<div class="card" style="text-align:center"><span class="eyebrow gold">&#129302; PRZERWA - MINI-GRA</span>'+
+      '<h1>\u0141apanie Prompt\u00f3w</h1><p class="lead">Tapuj <b style="color:var(--volt)">\ud83d\udfe2 zielone</b> (+20 pkt), omijaj <b style="color:#ff6b61">\ud83d\udd34 czerwone</b> (-10 pkt). W ko\u0144c\u00f3wce spadaj\u0105 szybciej!</p>'+
+      '<div id="mgfield" style="position:relative;height:52vh;min-height:300px;overflow:hidden;touch-action:manipulation;border:1px solid var(--edge);background:linear-gradient(180deg, rgba(10,16,28,.35) 0%, rgba(10,16,28,.35) 82%, rgba(37,192,92,.28) 83%, rgba(23,110,55,.4) 100%)"></div>'+
+      '<div class="kpi" style="justify-content:center"><div class="k"><b id="mgtaps">0</b><span>punkty</span></div><div class="k"><b id="mgtime">'+seconds+'</b><span>sekund</span></div></div>'+
+      '<p class="muted" id="mgmsg">\u0141ap dobre rzeczy, z\u0142e zostaw na murawie!</p></div>';
+    var field=document.getElementById("mgfield");
+    var items=[], last=null, spawnAcc=0.45;
+    mgHit=null;
+    function spawn(){
+      var good=Math.random()<0.55;
+      var word=(good?GOOD:BAD)[Math.floor(Math.random()*6)];
+      var el=document.createElement("button");
+      el.textContent=(good?"\ud83d\udfe2 ":"\ud83d\udd34 ")+word;
+      el.style.cssText="position:absolute;top:0;white-space:nowrap;font-family:Montserrat,sans-serif;font-weight:800;font-size:.95rem;padding:9px 14px;border:1px solid rgba(255,255,255,.28);cursor:pointer;color:#fff;touch-action:manipulation;user-select:none;"+
+        "clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);"+
+        "background:"+(good?"linear-gradient(120deg,#135f2c,#2fae57)":"linear-gradient(120deg,#8c1c14,#e03c31)");
+      var W=field.clientWidth;
+      el.style.left=Math.max(4,Math.random()*(W-150))+"px";
+      var obj={el:el, y:-44, v:(170+Math.random()*90), dead:false};
+      el.addEventListener("pointerdown", function(e){
+        e.preventDefault();
+        if(!running||obj.dead) return;
+        obj.dead=true;
+        score+=good?20:-10; if(score<0) score=0;
+        var sEl=document.getElementById("mgtaps"); if(sEl) sEl.textContent=score;
+        sfxHost(good?"tap":"tick");
+        el.style.opacity="0";
+        setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); },70);
+      });
+      field.appendChild(el);
+      items.push(obj);
     }
-    function tryHit(px,py){
-      if(!running) return;
-      // klik w poblizu pilki (hojny promien 90px); SPACJA (px==null) podbija zawsze
-      if (px==null || Math.hypot(px-(x+B/2), py-(y+B/2))<90) bounce();
-    }
-    mgHit=function(){ tryHit(null,null); };
-    field.addEventListener("pointerdown", function(e){
-      var r=field.getBoundingClientRect();
-      tryHit(e.clientX-r.left, e.clientY-r.top);
-      e.preventDefault();
-    });
     function frame(ts){
       if (!field.isConnected){ mgRaf=0; return; }   // host zmienil ekran - stop
       if (last==null) last=ts;
-      var dt=Math.min(.04,(ts-last)/1000); last=ts;
-      W=field.clientWidth; H=field.clientHeight;
-      vy+=G*dt; x+=vx*dt; y+=vy*dt;
-      if (x<0){ x=0; vx=Math.abs(vx); }
-      if (x>W-B){ x=W-B; vx=-Math.abs(vx); }
-      if (y<0){ y=0; vy=Math.abs(vy)*.4; }
-      if (y>H-B){ y=H-B; vy=0; vx*=.6; }            // pilka na murawie - czeka na podbicie
-      ball.style.transform="translate("+x+"px,"+y+"px)";
+      var dt=Math.min(.05,(ts-last)/1000); last=ts;
+      elapsed+=dt;
+      var rush = elapsed>(DURATION-5);              // ostatnie 5 sekund: szybciej
+      spawnAcc+=dt;
+      if (running && spawnAcc>(rush?0.34:0.6)){ spawnAcc=0; spawn(); }
+      var H=field.clientHeight, alive=[];
+      for (var i=0;i<items.length;i++){
+        var o=items[i];
+        if (o.dead) continue;
+        o.y += o.v*(rush?1.6:1)*dt;
+        if (o.y>H){ if(o.el.parentNode) o.el.parentNode.removeChild(o.el); continue; }
+        o.el.style.transform="translateY("+o.y+"px)";
+        alive.push(o);
+      }
+      items=alive;
       if (running) mgRaf=requestAnimationFrame(frame); else mgRaf=0;
     }
     mgRaf=requestAnimationFrame(frame);
     breakIv=setInterval(function(){
       seconds--; var e=document.getElementById("mgtime"); if(e)e.textContent=seconds;
-      if(seconds<=0){ clearInterval(breakIv); breakIv=null; running=false; mgHit=null; endBreakGame(hits,25); }
+      if(seconds<=0){
+        clearInterval(breakIv); breakIv=null; running=false; mgHit=null;
+        items.forEach(function(o){ o.el.disabled=true; });
+        endBreakGame(score,1);
+      }
+    },1000);
+  }
+
+  /* mini-gra 2: AI czy Czlowiek? - blyskawiczne decyzje, pytanie za pytaniem */
+  function startAiHumanGame(){
+    var seconds=15, good=0, running=true;
+    // [tekst, czy to zadanie dla AI]
+    var TASKS=[
+      ["Napisz posta na LinkedIn.", true],
+      ["Zadzwo\u0144 do klienta.", false],
+      ["Przygotuj 5 wersji nag\u0142\u00f3wka reklamy.", true],
+      ["Poprowad\u017a spotkanie z klientem.", false],
+      ["Stw\u00f3rz pierwsz\u0105 wersj\u0119 maila.", true],
+      ["Podejmij decyzj\u0119 biznesow\u0105.", false],
+      ["Przygotuj analiz\u0119 konkurencji.", true],
+      ["Oce\u0144 relacje w zespole.", false],
+      ["Przet\u0142umacz ofert\u0119 na angielski.", true],
+      ["U\u015bci\u015bnij d\u0142o\u0144 po podpisaniu umowy.", false],
+      ["Zr\u00f3b podsumowanie 40-minutowego nagrania.", true],
+      ["Pociesz kole\u017cank\u0119 po trudnym dniu.", false],
+      ["Wygeneruj 10 pomys\u0142\u00f3w na tytu\u0142 webinaru.", true],
+      ["Zbuduj zaufanie na evencie networkingowym.", false],
+      ["Popraw liter\u00f3wki w artykule.", true],
+      ["We\u017a odpowiedzialno\u015b\u0107 za b\u0142\u0105d.", false],
+      ["Posortuj feedback klient\u00f3w wed\u0142ug temat\u00f3w.", true],
+      ["Wynegocjuj warunki twarz\u0105 w twarz.", false],
+      ["Zaproponuj struktur\u0119 prezentacji.", true],
+      ["Wyczuj nastr\u00f3j w zespole.", false],
+      ["Wygeneruj opis produktu w 3 tonach.", true],
+      ["Zdecyduj, kogo zatrudni\u0107.", false],
+      ["Napisz szkic scenariusza rolki.", true],
+      ["Zjedz ciastko na przerwie.", false]
+    ];
+    var bag=[], cur=null;
+    app.innerHTML='<div class="card" style="text-align:center"><span class="eyebrow gold">&#129302; PRZERWA - MINI-GRA</span>'+
+      '<h1>AI czy Cz\u0142owiek?</h1><p class="lead">Kto powinien to zrobi\u0107? Odpowiadaj jak najszybciej - ka\u017cda dobra decyzja to <b>+30 pkt</b>!</p>'+
+      '<div id="mgq" style="min-height:96px;display:flex;align-items:center;justify-content:center;font-family:var(--disp);font-size:clamp(1.25rem,4vw,2rem);font-weight:700;line-height:1.25;padding:12px 16px;border:1px solid var(--edge);background:rgba(255,255,255,.03)"></div>'+
+      '<div class="pad" style="min-height:26vh;grid-template-columns:1fr 1fr;margin-top:14px">'+
+        '<button class="padbtn b" id="mg-ai" style="font-size:clamp(1.4rem,5vw,2.3rem)">&#129302; AI</button>'+
+        '<button class="padbtn d" id="mg-hu" style="font-size:clamp(1.4rem,5vw,2.3rem)">&#128100; Cz\u0142owiek</button>'+
+      '</div>'+
+      '<div class="kpi" style="justify-content:center"><div class="k"><b id="mgtaps">0</b><span>trafienia</span></div><div class="k"><b id="mgtime">'+seconds+'</b><span>sekund</span></div></div>'+
+      '<p class="muted" id="mgmsg">Pytania lec\u0105 jedno po drugim - bez przerw!</p></div>';
+    var qEl=document.getElementById("mgq");
+    var bAi=document.getElementById("mg-ai"), bHu=document.getElementById("mg-hu");
+    mgHit=null;
+    function next(){
+      if (!bag.length) bag=shuffle(TASKS.map(function(_,i){ return i; }));
+      cur=TASKS[bag.pop()];
+      qEl.textContent=cur[0];
+    }
+    function flash(ok){
+      qEl.style.borderColor = ok? "rgba(200,242,75,.8)" : "rgba(255,68,56,.8)";
+      qEl.style.boxShadow = ok? "0 0 22px rgba(200,242,75,.3)" : "0 0 22px rgba(255,68,56,.3)";
+      setTimeout(function(){ if(qEl){ qEl.style.borderColor=""; qEl.style.boxShadow=""; } },160);
+    }
+    function answer(saidAI){
+      if(!running||!cur) return;
+      var ok = (saidAI===cur[1]);
+      if (ok){ good++; var tEl=document.getElementById("mgtaps"); if(tEl) tEl.textContent=good; }
+      flash(ok);
+      sfxHost(ok?"tap":"tick");
+      next();   // od razu kolejne pytanie
+    }
+    bAi.addEventListener("pointerdown", function(e){ e.preventDefault(); answer(true); });
+    bHu.addEventListener("pointerdown", function(e){ e.preventDefault(); answer(false); });
+    next();
+    breakIv=setInterval(function(){
+      seconds--; var e=document.getElementById("mgtime"); if(e)e.textContent=seconds;
+      if(seconds<=0){
+        clearInterval(breakIv); breakIv=null; running=false; mgHit=null;
+        bAi.disabled=true; bHu.disabled=true; qEl.textContent="Koniec czasu!";
+        endBreakGame(good,30);
+      }
     },1000);
   }
 
