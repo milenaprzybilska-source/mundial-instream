@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MUNDIAL InStream Group 2026 - LIVE (Host / Gracz)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --wc-blue:#3556e8; --wc-blue-l:#5a7bff; --wc-navy:#14247a;
+    --wc-green:#2fae57; --wc-lime:#b8e04a; --wc-yellow:#f2df4e;
+    --wc-red:#e03c31; --wc-purple:#6a30d9; --wc-teal:#35c9b0;
+    --panel:#0e1626; --panel-2:#0a111e;
+    --gold:#f0c860; --text:#f4f7ff; --muted:#aebbdb;
+    --A:#e03c31; --B:#3556e8; --C:#f2df4e; --D:#2fae57;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    font-family:"Montserrat","Segoe UI",system-ui,sans-serif; color:var(--text);
+    min-height:100vh; display:flex; flex-direction:column; overflow-x:hidden;
+    background:
+      radial-gradient(3px 3px at 12px 10px, rgba(224,60,49,.5) 40%, transparent 41%),
+      radial-gradient(3px 3px at 34px 22px, rgba(90,123,255,.5) 40%, transparent 41%),
+      radial-gradient(3px 3px at 56px 8px,  rgba(242,223,78,.45) 40%, transparent 41%),
+      radial-gradient(3px 3px at 78px 26px, rgba(184,224,74,.4) 40%, transparent 41%),
+      linear-gradient(180deg,#04060b 0%, #0a1030 55%, #0c1330 100%);
+    background-size:110px 36px,110px 36px,110px 36px,110px 36px,100% 100%;
+    background-repeat:repeat-x,repeat-x,repeat-x,repeat-x,no-repeat;
+    background-position:0 20px,0 56px,0 92px,0 128px,0 0; background-attachment:fixed;
+  }
+  .stripe{height:6px;width:100%;background:linear-gradient(90deg,var(--wc-red) 0 16.6%,var(--wc-yellow) 0 33.3%,var(--wc-lime) 0 50%,var(--wc-green) 0 66.6%,var(--wc-blue) 0 83.3%,var(--wc-purple) 0 100%)}
+  header{position:sticky;top:0;z-index:20;background:linear-gradient(180deg, rgba(4,6,11,.98), rgba(4,6,11,.9));box-shadow:0 6px 30px rgba(0,0,0,.6);backdrop-filter:blur(6px)}
+  .top{max-width:1280px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;flex-wrap:wrap}
+  .brand{font-weight:900;letter-spacing:.06em;text-transform:uppercase;font-size:1rem}
+  .brand b{color:var(--wc-lime)} .brand small{display:block;font-size:.62rem;letter-spacing:.3em;color:var(--gold)}
+  .rolechip{font-size:.72rem;font-weight:900;letter-spacing:.12em;text-transform:uppercase;padding:7px 14px;border-radius:99px;border:1px solid rgba(90,123,255,.5);color:var(--wc-blue-l);background:rgba(53,86,232,.14)}
+  .rolechip.host{color:var(--gold);border-color:rgba(240,200,96,.5);background:rgba(240,200,96,.12)}
+  .code-pill{font-size:.8rem;font-weight:800;color:var(--muted)} .code-pill b{color:var(--wc-lime);font-size:1.05rem;letter-spacing:.18em}
+  main{position:relative;z-index:1;flex:1;display:flex;align-items:flex-start;justify-content:center;padding:26px 16px 80px}
+  .wrap{width:100%;max-width:1180px}
+  .card{background:linear-gradient(180deg, rgba(13,22,40,.97), rgba(9,15,28,.97));border:1px solid rgba(90,123,255,.35);border-radius:20px;padding:30px 34px;box-shadow:0 24px 70px rgba(0,0,0,.6);position:relative;overflow:hidden}
+  .card::before{content:"";position:absolute;top:0;left:0;right:0;height:6px;background:linear-gradient(90deg,var(--wc-red) 0 16.6%,var(--wc-yellow) 0 33.3%,var(--wc-lime) 0 50%,var(--wc-green) 0 66.6%,var(--wc-blue) 0 83.3%,var(--wc-purple) 0 100%)}
+  h1{font-size:clamp(1.6rem,4vw,2.5rem);line-height:1.15;font-weight:900;margin-bottom:14px}
+  h1 .glow{color:var(--wc-lime)} h1 .gold{color:var(--gold)}
+  h2{font-size:clamp(1.2rem,3vw,1.7rem);font-weight:900;margin-bottom:10px}
+  p.lead{font-size:1.08rem;line-height:1.65;color:var(--text);font-weight:500;margin-bottom:12px}
+  .muted{color:var(--muted)}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;font-weight:800;color:var(--wc-blue-l);border:1px solid rgba(90,123,255,.5);background:rgba(53,86,232,.14);padding:6px 15px;border-radius:99px;margin-bottom:14px}
+  .eyebrow.gold{color:var(--gold);border-color:rgba(240,200,96,.5);background:rgba(240,200,96,.12)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:16px 32px;background:linear-gradient(90deg,var(--wc-green),var(--wc-lime));color:#08260f;font-weight:900;font-size:1.05rem;border:none;border-radius:12px;cursor:pointer;font-family:inherit;transition:transform .15s ease, box-shadow .15s ease;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+  .btn:hover,.btn:focus-visible{transform:translateY(-2px);outline:none;box-shadow:0 12px 32px rgba(0,0,0,.5)}
+  .btn.gold{background:linear-gradient(90deg,#b8863b,var(--gold));color:#241a06}
+  .btn.blue{background:linear-gradient(90deg,var(--wc-navy),var(--wc-blue));color:#fff}
+  .btn.ghost{background:transparent;border:1px solid rgba(90,123,255,.55);color:var(--wc-blue-l);box-shadow:none}
+  .btn.big{font-size:1.25rem;padding:20px 44px}
+  .btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  input.txt{font-family:inherit;font-weight:800;font-size:1.1rem;background:#060c16;color:var(--text);border:1px solid rgba(184,224,74,.5);border-radius:10px;padding:14px 16px;outline:none;text-align:center;min-width:240px}
+  input.txt:focus{border-color:var(--wc-lime)}
+  textarea.cfg{width:100%;min-height:120px;font-family:ui-monospace,monospace;font-size:.82rem;background:#060c16;color:#cfe;border:1px solid rgba(90,123,255,.4);border-radius:10px;padding:12px;outline:none}
+
+  /* Landing */
+  .roles{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin:18px 0}
+  @media (max-width:640px){.roles{grid-template-columns:1fr}}
+  .role{border:2px solid rgba(90,123,255,.45);border-radius:16px;padding:24px;background:var(--panel-2);text-align:center;cursor:pointer;transition:transform .15s ease,border-color .15s ease;text-decoration:none;color:inherit;display:block}
+  .role:hover{transform:translateY(-4px);border-color:var(--wc-lime)}
+  .role .ico{font-size:2.6rem} .role h3{margin:8px 0 6px;color:var(--wc-lime);font-size:1.2rem} .role p{font-size:.92rem;color:var(--muted);line-height:1.5}
+  .role.host h3{color:var(--gold)}
+
+  /* Lobby */
+  .players-grid{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+  .pchip{display:inline-flex;align-items:center;gap:8px;padding:9px 15px;border-radius:99px;background:var(--panel-2);border:1px solid rgba(90,123,255,.4);font-weight:800;font-size:.92rem;animation:pop .3s ease both}
+  @keyframes pop{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
+  .pchip .fl{width:22px;height:15px;border-radius:2px;box-shadow:0 0 0 1px rgba(255,255,255,.25)}
+  .teamtag{font-size:.7rem;font-weight:900;padding:2px 8px;border-radius:6px;color:#08110a}
+
+  /* Host question view (TV) */
+  .qmeta{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:8px}
+  .qcat{font-size:.8rem;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+  .timer-big{width:92px;height:92px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:2.6rem;color:#fff;background:conic-gradient(var(--wc-lime) var(--tp,100%), rgba(255,255,255,.12) 0);position:relative}
+  .timer-big span{position:absolute;inset:8px;border-radius:50%;background:#0a1428;display:flex;align-items:center;justify-content:center}
+  .qtext{font-size:clamp(1.4rem,3.2vw,2.2rem);font-weight:900;line-height:1.3;margin:14px 0 20px}
+  .opts-host{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  @media (max-width:760px){.opts-host{grid-template-columns:1fr}}
+  .opt-host{display:flex;align-items:center;gap:16px;padding:20px 22px;border-radius:14px;font-size:1.15rem;font-weight:800;line-height:1.4;color:#fff;position:relative;overflow:hidden;min-height:84px}
+  .opt-host .lab{width:46px;height:46px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:900;flex:0 0 auto;background:rgba(0,0,0,.25)}
+  .opt-host.a{background:linear-gradient(120deg,#c02a20,#e03c31)} .opt-host.b{background:linear-gradient(120deg,#26399e,#3556e8)}
+  .opt-host.c{background:linear-gradient(120deg,#c9b520,#f2df4e);color:#241a06} .opt-host.d{background:linear-gradient(120deg,#1d7a3c,#2fae57)}
+  .opt-host .cnt{margin-left:auto;font-size:1rem;background:rgba(0,0,0,.3);padding:5px 12px;border-radius:99px;font-weight:900;white-space:nowrap}
+  .opt-host.correct{outline:5px solid #fff;box-shadow:0 0 40px rgba(255,255,255,.6)}
+  .opt-host.dim{opacity:.4}
+  .answer-meter{display:flex;align-items:center;gap:12px;margin:16px 0 4px;font-weight:800}
+  .answer-meter .bar{flex:1;height:16px;border-radius:99px;background:#060c16;border:1px solid rgba(90,123,255,.4);overflow:hidden}
+  .answer-meter .bar > div{height:100%;background:linear-gradient(90deg,var(--wc-green),var(--wc-lime));transition:width .3s ease}
+
+  /* Player big buttons */
+  .player-wait{text-align:center;padding:30px 0}
+  .player-wait .big-emoji{font-size:3.4rem;margin-bottom:10px}
+  .pad{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:14px;min-height:60vh;margin-top:12px}
+  .pad.three{grid-template-columns:1fr 1fr}
+  .padbtn{border:none;border-radius:18px;color:#fff;font-family:inherit;font-weight:900;font-size:clamp(1.6rem,7vw,3rem);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:14px;transition:transform .1s ease, filter .15s ease;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+  .padbtn:active{transform:scale(.96)}
+  .padbtn .shape{font-size:1.3em}
+  .padbtn.a{background:linear-gradient(135deg,#c02a20,#e03c31)} .padbtn.b{background:linear-gradient(135deg,#26399e,#3556e8)}
+  .padbtn.c{background:linear-gradient(135deg,#c9b520,#f2df4e);color:#241a06} .padbtn.d{background:linear-gradient(135deg,#1d7a3c,#2fae57)}
+  .padbtn:disabled{opacity:.35;cursor:default}
+  .padbtn.chosen{outline:6px solid #fff;filter:saturate(1.3)}
+  .padbtn.hide{display:none}
+  .player-status{text-align:center;font-weight:900;font-size:1.3rem;padding:24px 0}
+  .player-timer{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:15;background:#0a1428;border:2px solid var(--wc-lime);color:var(--wc-lime);font-weight:900;font-size:1.4rem;border-radius:99px;padding:6px 22px;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+
+  /* Ranking */
+  .teamrank{display:flex;flex-direction:column;gap:12px;margin:18px 0}
+  .trow{display:flex;align-items:center;gap:16px;padding:14px 18px;border-radius:14px;background:var(--panel-2);border:1px solid rgba(90,123,255,.35);position:relative;overflow:hidden}
+  .trow .pos{font-size:1.6rem;font-weight:900;color:var(--gold);width:44px;text-align:center;flex:0 0 auto}
+  .trow .fl{width:44px;height:30px;border-radius:4px;flex:0 0 auto;box-shadow:0 0 0 1px rgba(255,255,255,.25)}
+  .trow .tn{font-size:1.25rem;font-weight:900} .trow .tsub{font-size:.8rem;color:var(--muted);font-weight:600}
+  .trow .pts{margin-left:auto;font-size:1.7rem;font-weight:900;color:var(--wc-lime)}
+  .trow .fillbg{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg, rgba(184,224,74,.16), rgba(184,224,74,.02));z-index:0}
+  .trow > *{position:relative;z-index:1}
+  .trophy{text-align:center;font-size:4rem;margin:6px 0}
+  .winner{text-align:center;font-size:clamp(1.6rem,5vw,2.6rem);font-weight:900;color:var(--gold);margin:8px 0}
+
+  .hostbar{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px;padding-top:18px;border-top:1px solid rgba(90,123,255,.3)}
+  .kpi{display:flex;gap:18px;flex-wrap:wrap;margin:10px 0}
+  .kpi .k{background:var(--panel-2);border:1px solid rgba(90,123,255,.35);border-radius:12px;padding:12px 18px;text-align:center}
+  .kpi .k b{display:block;font-size:1.5rem;color:var(--wc-lime)} .kpi .k span{font-size:.72rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+  .note{font-size:.85rem;color:var(--muted);line-height:1.6;background:rgba(53,86,232,.1);border:1px solid rgba(90,123,255,.4);border-radius:12px;padding:14px 16px;margin-top:14px}
+  .qr-hint{font-size:.9rem;color:var(--muted);margin-top:8px}
+  footer{position:relative;z-index:1;text-align:center;color:rgba(255,255,255,.6);font-size:.72rem;font-weight:700;padding:0 20px 20px;letter-spacing:.06em}
+
+  /* ===== Cinematic przejscie etapu (fullscreen) ===== */
+  .stage-ov{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;overflow:hidden;
+    background:radial-gradient(120% 90% at 50% -10%, #1a2b18 0%, #060a08 45%, #020304 100%);
+    animation:stageIn .35s ease both}
+  @keyframes stageIn{from{opacity:0}to{opacity:1}}
+  .stage-beams{position:absolute;inset:-20%;pointer-events:none}
+  .stage-beams i{position:absolute;top:-30%;width:22vw;height:160%;left:50%;
+    background:linear-gradient(180deg, rgba(200,242,75,.22), rgba(200,242,75,0) 70%);
+    transform-origin:50% 0;filter:blur(6px)}
+  .stage-beams i:nth-child(1){transform:translateX(-50%) rotate(-24deg);animation:beamSway 2.4s ease-in-out infinite alternate}
+  .stage-beams i:nth-child(2){transform:translateX(-50%) rotate(18deg);animation:beamSway 2.1s .2s ease-in-out infinite alternate-reverse}
+  .stage-beams i:nth-child(3){transform:translateX(-50%) rotate(-6deg);opacity:.6;animation:beamSway 2.8s .4s ease-in-out infinite alternate}
+  .stage-beams i:nth-child(4){transform:translateX(-50%) rotate(32deg);opacity:.5;animation:beamSway 2.6s .1s ease-in-out infinite alternate-reverse}
+  @keyframes beamSway{from{margin-left:-6vw}to{margin-left:6vw}}
+  .stage-inner{position:relative;text-align:center;padding:0 20px}
+  .stage-kicker{font-size:.85rem;font-weight:800;letter-spacing:.42em;text-transform:uppercase;color:rgba(255,255,255,.55);
+    animation:stageKick .5s .1s ease both}
+  @keyframes stageKick{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+  .stage-title{font-weight:900;font-size:clamp(3rem,11vw,7.5rem);line-height:1.02;text-transform:uppercase;letter-spacing:.04em;margin:10px 0 4px;
+    background:linear-gradient(180deg,#ffffff 30%, #c8f24b 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+    animation:stageTitle .55s .12s cubic-bezier(.16,1,.3,1) both;text-shadow:none}
+  @keyframes stageTitle{from{opacity:0;transform:scale(1.35);filter:blur(14px)}to{opacity:1;transform:scale(1);filter:blur(0)}}
+  .stage-sub{font-size:clamp(.95rem,2.4vw,1.35rem);font-weight:800;letter-spacing:.24em;text-transform:uppercase;color:#c8f24b;
+    animation:stageKick .5s .3s ease both}
+  .stage-line{height:3px;width:0;margin:22px auto 0;background:linear-gradient(90deg,transparent,#c8f24b,transparent);
+    animation:stageLine 1.6s .35s ease both}
+  @keyframes stageLine{to{width:min(560px,80vw)}}
+  @media (prefers-reduced-motion: reduce){
+    .stage-ov,.stage-ov *{animation-duration:.01s !important;animation-delay:0s !important}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="brand">&#9917; MUNDIAL <b>InStream Group</b> 2026 <small>AI CHAMPIONSHIP - LIVE</small></div>
+    <div class="row">
+      <span class="code-pill" id="code-pill" style="display:none">Kod gry: <b id="game-code">----</b></span>
+      <span class="rolechip" id="rolechip" style="display:none">Gracz</span>
+    </div>
+  </div>
+  <div class="stripe"></div>
+</header>
+<main><div class="wrap" id="app"></div></main>
+<footer>MUNDIAL INSTREAM GROUP 2026 - AI CHAMPIONSHIP - TRYB LIVE - HOST &amp; GRACZE &#127967;&#65039;</footer>
+<script>
+"use strict";
+
+/* ============================================================
+   KONFIGURACJA - jedyne miejsce, ktore edytujesz przy wdrozeniu
+   ============================================================
+   TRYB LOKALNY (domyslny): zostaw FIREBASE_CONFIG = null.
+     Dziala natychmiast miedzy kartami TEJ SAMEJ przegladarki
+     (host w jednej karcie, gracze w kolejnych) - idealne do testow.
+   TRYB ONLINE (prawdziwy multiplayer, kazdy na swoim laptopie):
+     1) Wejdz na https://console.firebase.google.com, zaloz projekt.
+     2) Dodaj aplikacje Web, wlacz "Realtime Database" (tryb testowy).
+     3) Wklej ponizej obiekt konfiguracji z konsoli Firebase.
+   ============================================================ */
+var FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBmbqKwRsrvdDpDVWvEOdnYYAAHkHDKiBY",
+  authDomain: "mundial-instreamgroup.firebaseapp.com",
+  databaseURL: "https://mundial-instreamgroup-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "mundial-instreamgroup",
+  storageBucket: "mundial-instreamgroup.firebasestorage.app",
+  messagingSenderId: "887456935500",
+  appId: "1:887456935500:web:6fa8746eb81a6e9ba5cee9",
+  measurementId: "G-NNW5B4DZP2"
+};
+// Przyklad (podmien na swoj):
+// var FIREBASE_CONFIG = { apiKey:"...", authDomain:"...", databaseURL:"https://...firebaseio.com", projectId:"...", appId:"..." };
+
+var QUESTION_BANK = [{"cat": "Marketing / AI", "subcat": "1/8 FINAŁU", "text": "Przedmeczowa Panika - Jest 8:55. Za 5 minut ważne spotkanie z Filipem. Milena otwiera prezentację i… okazuje się, że brakuje 10 kluczowych slajdów. Deadline już świętuje przy linii bocznej. W szatni robi się gorąco. Ktoś upuszcza kawę. Takiej sytuacji nie było od finału w 2018 roku! Kto weźmie ciężar tej piłki na siebie?", "options": [{"text": "Atak: Milena wkracza z legendarnym master-promptem i tworzy szkielet z niczego, a reszta drużyny w locie dopina estetycznie elementy na ławce rezerwowych.", "correct": true}, {"text": "Ryzykowny drybling AI: Gabi i Zuza odpalają Claude'a i promptują go najlepiej jak się da: dokończ proszę tę prezentację...", "correct": false}, {"text": "Poddanie meczu walkowerem: Milena przyjmuje błąd na klatę, nie robi nic i tłumaczy Filipowi prosto w oczy brak ukończonej prezentacji.", "correct": false}]}, {"cat": "Marketing / AI", "subcat": "1/8 FINAŁU", "text": "Atak SEO - Algorytm wyszukiwarki zmienia się w trakcie meczu. Pozycje kluczowych landingów InStream Group lecą w dół jak po faulu w polu karnym. Deadline naciska, a ruch na stronie drastycznie spada. Co robi zespół?", "options": [{"text": "Brazylijski kontratak: Kornelia wkracza w pełnym sprincie, zaprzęga wtyczki AI do analizy kodu i w 10 minut generuje nową architekturę treści oraz zoptymalizowane tagi.", "correct": true}, {"text": "Pomoc taktyczna: Gabi i Zuza wrzucają tekst do podstawowego Claude z prostym pytaniem: Jak poprawić SEO strony? i wklejają to, co wypluje bez weryfikacji.", "correct": false}, {"text": "Ignorowanie sędziego: Czekamy, aż sytuacja sama się uspokoi, przecież algorytmy czasem same wracają do normy.", "correct": false}]}, {"cat": "Marketing / AI", "subcat": "1/4 FINAŁU", "text": "Pożar w Social Mediach - Przeciwnik wyprowadza szybką kontrę. Pod jednym z głównych postów InStream Group niezadowolony użytkownik zostawia serię złośliwych, bardzo kąśliwych komentarzy, które zaczynają zbierać lajki. Algorytm podbija negatywne emocje. Trzeba reagować natychmiast!", "options": [{"text": "Francuska elegancja i spokój: Zuza i Gabi natychmiast odpalają Claude i tworzą profesjonalną odpowiedź, aby wyjaśnić, skąd u tego użytkownika taka niechęć w stronę InStream, przekonując, że zawsze dbamy o każdego klienta i jego zadowolenie.", "correct": true}, {"text": "Dyplomacja AI: Milena prosi Chata o wygenerowanie oficjalnego, bezpiecznego i bardzo korporacyjnego oświadczenia i wkleja je jako komentarz.", "correct": false}, {"text": "Agresywny wślizg: Wchodzicie w pyskówkę w komentarzach, pisząc emocjonalne odpowiedzi bez konsultacji z przełożonymi.", "correct": false}]}, {"cat": "Marketing / AI", "subcat": "1/4 FINAŁU", "text": "Nagła zmiana strategii - Filip i Wojtek oczekują całkowitej zmiany konceptu wideo na LinkedIna. Materiały miały pójść za godzinę, a stare nagrania nadają się do kosza. Szatnia marketingu zamienia się w studio filmowe pod najwyższą presją czasu.", "options": [{"text": "Magia montażu i hiszpański temperament: Gabi i Zuza łączą siły i odpalają CapCuta oraz Capture Flow. Generują profesjonalnego lektora AI w ElevenLabs, dodają płynne przejścia oraz efekty wizualne - i mamy nowy, nowoczesny oraz dynamiczny klip!", "correct": true}, {"text": "Praca u podstaw: Cały zespół rzuca inne taski. Kornelia z Zuzą łapią za prompty i generują pomysły na nowe wideo, Milena nadzoruje prace, a Gabi zajmuje się montażem i dodaniem napisów. Każdy ma wydzielone zadania.", "correct": false}, {"text": "Kłótnia z arbitrami: Odmawiacie wykonania zadania, twierdząc, że w tak krótkim czasie nie da się zrobić dobrego wideo.", "correct": false}]}, {"cat": "Marketing / AI", "subcat": "1/2 FINAŁU", "text": "Landing i mailing na wczoraj - Jesteśmy w półfinale, ale przeciwnik podkręca tempo. Webinar zaczyna się za 3 dni, ostatni mailing poszedł kilka dni temu i trzeba przypomnieć zapisanym klientom o naszym spotkaniu. Czas na realizację: do końca dnia, a dedykowanej strony pod webinar nadal nie ma!", "options": [{"text": "Totalna gra zespołowa: Zuza generuje unikalne, kosmiczne assety wizualne przez AI, a Kornelia niczym prawdziwy wirtuoz błyskawicznie stawia perfekcyjnie działający, responsywny landing page w WordPressie. W tym czasie Zuza i Gabi piszą mailingi, a Milena przejmuje ich wysyłkę tuż po akceptacji.", "correct": true}, {"text": "Gotowy szablon: Zespół bierze stary, zakurzony szablon z WordPressa, lekko modyfikuje teksty za pomocą AI i wrzuca na serwer.", "correct": false}, {"text": "Awaria systemu: Próbujecie napisać wszystko ręcznie od zera, bez użycia jakichkolwiek ułatwień i generatorów kodu, całkowicie nie wyrabiając się przed końcem meczu. Mailing idzie w zapomnienie.", "correct": false}]}, {"cat": "Marketing / AI", "subcat": "1/2 FINAŁU", "text": "Ślepota mailingowa - Wysyłacie wielką kampanię newsletterową do tysięcy subskrybentów InStream Group. Nagle okazuje się, że open rate (wskaźnik otwarć) drastycznie spada. Odbiorcy ignorują wiadomości, a obrona przeciwnika blokuje Wasze strzały.", "options": [{"text": "Snajperski strzał CR7: Milena analizuje dotychczasowe maile, wrzuca dane do Claude'a i konstruuje hiper-spersonalizowany, emocjonalny temat maila oraz bezbłędne call-to-action (CTA), którego nikt nie potrafi zignorować.", "correct": true}, {"text": "Masowy ostrzał: Używacie AI do wygenerowania 10 różnych, losowych wariantów i puszczacie je jako masowy test A/B na całą bazę bez głębszej strategii.", "correct": false}, {"text": "Zostawienie piłki: Uznajecie, że baza jest po prostu zmęczona i rezygnujecie z dalszych wysyłek w tym miesiącu.", "correct": false}]}, {"cat": "Marketing / AI", "subcat": "WIELKI FINAŁ", "text": "Raport Ostateczny - Finał! 88 minuta meczu o wszystko. Zarząd prosi o natychmiastowe podsumowanie rocznych działań marketingowych i wykazanie realnego zwrotu z inwestycji (ROI). Przed Wami gigantyczny arkusz kalkulacyjny pełen surowych, bezdusznych danych. Oczy całego stadionu zwrócone są na Was.", "options": [{"text": "Magia analityki danych: Kornelia ładuje cały plik danych do zaawansowanego modułu analizy Claude'a, wyciąga kluczowe korelacje, a Milena opakowuje to w zrozumiałe, biznesowe wnioski.", "correct": true}, {"text": "Ręczne rysowanie wykresów: Zuza i Gabi odpalają Excela i próbują przez cały dzień ręcznie budować tabele przestawne i przepisywać liczby do PowerPointa, a potem graficznie ubrać je w ładne wykresy.", "correct": false}, {"text": "Strzał w trybuny: Wysyłacie nieprzeanalizowany, surowy plik CSV z dopiskiem: Wszystko jest w załączniku, proszę sobie sprawdzić.", "correct": false}]}, {"cat": "Marketing / AI", "subcat": "WIELKI FINAŁ", "text": "Ostatnia Akcja - Wizja przyszłości - Doliczony czas gry. Wynik waży się na korzyść InStream Group, ale przeciwnik rzuca wszystkie siły do obrony. Aby zdobyć Puchar AI CHAMPIONSHIP, musicie zaprezentować jedną, przełomową strategię marketingową na kolejny kwartał, która zrewolucjonizuje rynek.", "options": [{"text": "Totalny atak marketingowy (Wszystkie karty na stół): Cała czwórka - Milena, Gabi, Zuza i Kornelia - uruchamia pełen ekosystem AI. Wspólnie tworzą spójny, zautomatyzowany lejek sprzedażowy: od pięknych kreacji graficznych (Zuza/Gabi), przez optymalną strukturę techniczną (Kornelia), aż po mistrzowską finalizację biznesową (Milena).", "correct": true}, {"text": "Bezpieczna gra na czas: Powielacie strategię z zeszłego roku, delikatnie podkręcając ją podstawowymi promptami, nie ryzykując nowych rozwiązań.", "correct": false}, {"text": "Oddanie strzału samobójczego: Rezygnujecie z innowacji i deklarujecie zarządowi, że tak jak jest, jest dla Was wystarczająco i nie potrzebujecie większych oraz lepszych automatyzacji AI.", "correct": false}]}, {"cat": "Produkty InStream", "subcat": "Znasz swoja firme?", "text": "Czym jest PipeChamp?", "options": [{"text": "Platforma edukacyjna dla handlowców - projektowanie procesów i komunikacji sprzedaży oraz rozwój kompetencji", "correct": true}, {"text": "Narzędzie do masowej wysyłki cold maili", "correct": false}, {"text": "Wtyczka do automatyzacji LinkedIn", "correct": false}, {"text": "System do fakturowania dla działu handlowego", "correct": false}]}, {"cat": "Produkty InStream", "subcat": "Znasz swoja firme?", "text": "Sales Booster to w InStream Group...", "options": [{"text": "Transformacja działu sprzedaży: budowa procesów i komunikacji, wdrażanie narzędzi i CRM oraz szkolenia handlowców", "correct": true}, {"text": "Pakiet reklam Google Ads dla klientów B2B", "correct": false}, {"text": "Program lojalnościowy dla stałych klientów", "correct": false}, {"text": "Dodatkowy moduł raportowy do CRM", "correct": false}]}, {"cat": "Produkty InStream", "subcat": "Znasz swoja firme?", "text": "Jakie dwa główne kanały generowania leadów B2B oferuje InStream Group?", "options": [{"text": "Cold Email oraz Social Selling na LinkedIn", "correct": true}, {"text": "TikTok Ads oraz telemarketing", "correct": false}, {"text": "Billboardy oraz radio", "correct": false}, {"text": "Ulotki oraz targi branżowe", "correct": false}]}, {"cat": "Produkty InStream", "subcat": "Znasz swoja firme?", "text": "Dla kogo jest InStream CRM?", "options": [{"text": "Dla handlowców - do obsługi działu handlowego, pracy z leadem i relacji z klientami", "correct": true}, {"text": "Dla działu HR - do rekrutacji", "correct": false}, {"text": "Dla księgowości - do rozliczeń", "correct": false}, {"text": "Dla grafików - do zarządzania plikami", "correct": false}]}, {"cat": "Produkty InStream", "subcat": "Znasz swoja firme?", "text": "W którą stronę zmienia się wizerunek InStream Group?", "options": [{"text": "Z firmy od cold mailingu w kompletnego partnera B2B w sprzedaży - Sales House wspierający cały lejek", "correct": true}, {"text": "W agencję social media dla e-commerce", "correct": false}, {"text": "W software house piszący aplikacje mobilne", "correct": false}, {"text": "W portal ogłoszeniowy dla handlowców", "correct": false}]}, {"cat": "Hydration Quiz", "subcat": "Kto to napisał?", "text": "Wkleja do AI: „czy na wybrzuszonej oponie da się jeździć i nie umrzeć? Mam 30 min jazdy do domu” - finałowy problem, z życia wzięty.", "options": [{"text": "GABI", "fc": "ESP", "correct": false}, {"text": "ZUZA", "fc": "FRA", "correct": true}, {"text": "MILENA", "fc": "POR", "correct": false}, {"text": "KORNELIA", "fc": "BRA", "correct": false}]}, {"cat": "Hydration Quiz", "subcat": "Kto to napisał?", "text": "Na chwilę odpływa od listy zadań i pisze do AI: „muszę to sprawdzić - czy Pluton jest planetą?” - bo jedna myśl nie dawała spokoju.", "options": [{"text": "GABI", "fc": "ESP", "correct": false}, {"text": "ZUZA", "fc": "FRA", "correct": true}, {"text": "MILENA", "fc": "POR", "correct": false}, {"text": "KORNELIA", "fc": "BRA", "correct": false}]}, {"cat": "Hydration Quiz", "subcat": "Kto to napisał?", "text": "Pyta AI: „jak opisać usługę Sales Booster, żeby zrozumiał to 10-latek?”", "options": [{"text": "GABI", "fc": "ESP", "correct": false}, {"text": "ZUZA", "fc": "FRA", "correct": true}, {"text": "MILENA", "fc": "POR", "correct": false}, {"text": "KORNELIA", "fc": "BRA", "correct": false}]}, {"cat": "Hydration Quiz", "subcat": "Kto to napisał?", "text": "Kłóci się z AI w czacie, że nie wykorzystuje poprawnych kolorów z brand booka - za każdym razem inny odcień niebieskiego i pomarańczu na infografice.", "options": [{"text": "GABI", "fc": "ESP", "correct": false}, {"text": "ZUZA", "fc": "FRA", "correct": true}, {"text": "MILENA", "fc": "POR", "correct": false}, {"text": "KORNELIA", "fc": "BRA", "correct": false}]}, {"cat": "Hydration Quiz", "subcat": "Kto to napisał?", "text": "Tworzy 10. koncepcję wizualną nowej grafiki i akurat w tym momencie wyczerpuje limit credits na swoim narzędziu AI.", "options": [{"text": "GABI", "fc": "ESP", "correct": false}, {"text": "ZUZA", "fc": "FRA", "correct": true}, {"text": "MILENA", "fc": "POR", "correct": false}, {"text": "KORNELIA", "fc": "BRA", "correct": false}]}, {"cat": "Hydration Quiz", "subcat": "Kto to napisał?", "text": "Organizuje webinar branżowy - 2 minuty przed startem problem z połączeniem do social mediów, a wideo, które miało lecieć, jest w złym formacie.", "options": [{"text": "GABI", "fc": "ESP", "correct": false}, {"text": "ZUZA", "fc": "FRA", "correct": true}, {"text": "MILENA", "fc": "POR", "correct": false}, {"text": "KORNELIA", "fc": "BRA", "correct": false}]}, {"cat": "Hydration Quiz", "subcat": "Kto to napisał?", "text": "Za 5 minut ma spotkanie zespołowe, a one-pager z danymi o cold mailingu i lead generation miał być gotowy godzinę temu.", "options": [{"text": "GABI", "fc": "ESP", "correct": false}, {"text": "ZUZA", "fc": "FRA", "correct": true}, {"text": "MILENA", "fc": "POR", "correct": false}, {"text": "KORNELIA", "fc": "BRA", "correct": false}]}, {"cat": "Hydration Quiz", "subcat": "Kto to napisał?", "text": "Dostaje zadanie przebudowania podstrony na stronie www i pyta AI od czego zacząć - grafika? układ? dopytać koleżankę z LinkedIna o opis usługi?", "options": [{"text": "GABI", "fc": "ESP", "correct": false}, {"text": "ZUZA", "fc": "FRA", "correct": true}, {"text": "MILENA", "fc": "POR", "correct": false}, {"text": "KORNELIA", "fc": "BRA", "correct": false}]}, {"cat": "Hydration Quiz", "subcat": "Kto to napisał?", "text": "Dostaje nowe narzędzie do projektowania graficznego (bo stare zmieniło licencję) i pyta AI, jak się go w ogóle obsługuje, bo posty na dziś same się nie zrobią.", "options": [{"text": "GABI", "fc": "ESP", "correct": false}, {"text": "ZUZA", "fc": "FRA", "correct": true}, {"text": "MILENA", "fc": "POR", "correct": false}, {"text": "KORNELIA", "fc": "BRA", "correct": false}]}, {"cat": "Hydration Quiz", "subcat": "Kto to napisał?", "text": "Dostaje od HR zadanie niemożliwe - post na Dzień Ziemniaka, w firmowym stylu, z misją firmy w tle - i pyta AI: „lekka panika, jak mam to niby zrobić?”", "options": [{"text": "GABI", "fc": "ESP", "correct": false}, {"text": "ZUZA", "fc": "FRA", "correct": true}, {"text": "MILENA", "fc": "POR", "correct": false}, {"text": "KORNELIA", "fc": "BRA", "correct": false}]}, {"cat": "Hydration Quiz", "subcat": "Kto to napisał?", "text": "Ma cały miesiąc contentu dopięty na ostatni guzik - posty, grafiki, wszystko zaplanowane w Meta - i w tym momencie ogłaszają wielką awarię systemów, więc pyta AI co teraz z tym zrobić.", "options": [{"text": "GABI", "fc": "ESP", "correct": false}, {"text": "ZUZA", "fc": "FRA", "correct": true}, {"text": "MILENA", "fc": "POR", "correct": false}, {"text": "KORNELIA", "fc": "BRA", "correct": false}]}, {"cat": "Hydration Quiz", "subcat": "Kto to napisał?", "text": "Z jednego newsa o CaptureFlow robi całą karuzelę na Insta + warianty - i pilnuje, żeby żaden hook nie był podobny do poprzedniego.", "options": [{"text": "GABI", "fc": "ESP", "correct": true}, {"text": "ZUZA", "fc": "FRA", "correct": false}, {"text": "MILENA", "fc": "POR", "correct": false}, {"text": "KORNELIA", "fc": "BRA", "correct": false}]}, {"cat": "Hydration Quiz", "subcat": "Kto to napisał?", "text": "Jak pokazać możliwości CaptureFlow? Buduje całe repozytorium marketingowe na dysku - screeny, nagrania, wszystko z odpowiednimi nazwami, żeby się nie pogubić.", "options": [{"text": "GABI", "fc": "ESP", "correct": true}, {"text": "ZUZA", "fc": "FRA", "correct": false}, {"text": "MILENA", "fc": "POR", "correct": false}, {"text": "KORNELIA", "fc": "BRA", "correct": false}]}, {"cat": "Hydration Quiz", "subcat": "Kto to napisał?", "text": "Robi 50 wariantów posta o Sales Boosterze - męskie/damskie, różne tony - żeby każdy handlowiec mógł wybrać wersję pasującą do jego profilu.", "options": [{"text": "GABI", "fc": "ESP", "correct": true}, {"text": "ZUZA", "fc": "FRA", "correct": false}, {"text": "MILENA", "fc": "POR", "correct": false}, {"text": "KORNELIA", "fc": "BRA", "correct": false}]}, {"cat": "Hydration Quiz", "subcat": "Kto to napisał?", "text": "Z dnia na dzień zmienia się priorytet na employee advocacy - trzeba ogarnąć grafiki w Canvie i copy, które będą gotowe dla zespołu jeszcze dzisiaj.", "options": [{"text": "GABI", "fc": "ESP", "correct": true}, {"text": "ZUZA", "fc": "FRA", "correct": false}, {"text": "MILENA", "fc": "POR", "correct": false}, {"text": "KORNELIA", "fc": "BRA", "correct": false}]}, {"cat": "Hydration Quiz", "subcat": "Kto to napisał?", "text": "Z 40 minut rozmowy na webinarze wyciąga najważniejsze momenty i cytaty pod shortsa na LinkedIn.", "options": [{"text": "GABI", "fc": "ESP", "correct": true}, {"text": "ZUZA", "fc": "FRA", "correct": false}, {"text": "MILENA", "fc": "POR", "correct": false}, {"text": "KORNELIA", "fc": "BRA", "correct": false}]}, {"cat": "Hydration Quiz", "subcat": "Kto to napisał?", "text": "Buduje sobie własnego AI-asystenta contentowego - cały ton głosu marki, produkty, zasady copy w jednym miejscu, żeby nigdy nie tłumaczyć tego od nowa.", "options": [{"text": "GABI", "fc": "ESP", "correct": true}, {"text": "ZUZA", "fc": "FRA", "correct": false}, {"text": "MILENA", "fc": "POR", "correct": false}, {"text": "KORNELIA", "fc": "BRA", "correct": false}]}, {"cat": "Hydration Quiz", "subcat": "Kto to napisał?", "text": "Testuje nowinki AI, zawsze jest gotowa, by przetestować nową funkcję w każdym dostępnym narzędziu.", "options": [{"text": "GABI", "fc": "ESP", "correct": true}, {"text": "ZUZA", "fc": "FRA", "correct": false}, {"text": "MILENA", "fc": "POR", "correct": false}, {"text": "KORNELIA", "fc": "BRA", "correct": false}]}, {"cat": "Hydration Quiz", "subcat": "Kto to napisał?", "text": "Wkleja wiadomość od szefa i pyta „o co chodzi Filipowi w tej wiadomości i co ma na myśli” - bo czasem lepiej dopytać AI niż zgadywać.", "options": [{"text": "GABI", "fc": "ESP", "correct": true}, {"text": "ZUZA", "fc": "FRA", "correct": false}, {"text": "MILENA", "fc": "POR", "correct": false}, {"text": "KORNELIA", "fc": "BRA", "correct": false}]}, {"cat": "Hydration Quiz", "subcat": "Kto to napisał?", "text": "Pyta, czy może nałożyć serum z kwasem dzień po retinolu - bo pielęgnacja też wymaga strategii.", "options": [{"text": "GABI", "fc": "ESP", "correct": true}, {"text": "ZUZA", "fc": "FRA", "correct": false}, {"text": "MILENA", "fc": "POR", "correct": false}, {"text": "KORNELIA", "fc": "BRA", "correct": false}]}, {"cat": "Hydration Quiz", "subcat": "Kto to napisał?", "text": "Układa sobie plan treningowy na rower, dobiera trasy i pyta o sprzęt oraz ubrania - bo trener kolarski 24/7 się przydaje.", "options": [{"text": "GABI", "fc": "ESP", "correct": true}, {"text": "ZUZA", "fc": "FRA", "correct": false}, {"text": "MILENA", "fc": "POR", "correct": false}, {"text": "KORNELIA", "fc": "BRA", "correct": false}]}, {"cat": "Hydration Quiz", "subcat": "Kto to napisał?", "text": "Dostaje artykuł od agencji SEO i wrzuca go do AI z prośbą o optymalizację pod Google i LLM-y - na tej podstawie daje agencji celny feedback, co poprawić.", "options": [{"text": "GABI", "fc": "ESP", "correct": false}, {"text": "ZUZA", "fc": "FRA", "correct": false}, {"text": "MILENA", "fc": "POR", "correct": false}, {"text": "KORNELIA", "fc": "BRA", "correct": true}]}, {"cat": "Hydration Quiz", "subcat": "Kto to napisał?", "text": "Pada narzędzie mailingowe dzień przed startem kampanii - pyta AI o alternatywne rozwiązanie i pomoc w szybkim przygotowaniu baz.", "options": [{"text": "GABI", "fc": "ESP", "correct": false}, {"text": "ZUZA", "fc": "FRA", "correct": false}, {"text": "MILENA", "fc": "POR", "correct": false}, {"text": "KORNELIA", "fc": "BRA", "correct": true}]}, {"cat": "Hydration Quiz", "subcat": "Kto to napisał?", "text": "Robi slajd z ofertą handlową w Canvie, a potem prosi AI o odtworzenie go w wersji EN i ES, zachowując układ.", "options": [{"text": "GABI", "fc": "ESP", "correct": false}, {"text": "ZUZA", "fc": "FRA", "correct": false}, {"text": "MILENA", "fc": "POR", "correct": false}, {"text": "KORNELIA", "fc": "BRA", "correct": true}]}, {"cat": "Hydration Quiz", "subcat": "Kto to napisał?", "text": "Ostatnie szlify kampanii, a na landingu brakuje zgód prawnych - pyta AI, jak powinna brzmieć zgoda, żeby mieć roboczą wersję gotową, zanim prawnik da zielone światło.", "options": [{"text": "GABI", "fc": "ESP", "correct": false}, {"text": "ZUZA", "fc": "FRA", "correct": false}, {"text": "MILENA", "fc": "POR", "correct": false}, {"text": "KORNELIA", "fc": "BRA", "correct": true}]}, {"cat": "Hydration Quiz", "subcat": "Kto to napisał?", "text": "Wpisuje do AI szczegółowy prompt z listą funkcji, budżetem i integracjami i prosi o ranking narzędzi mailingowych z wadami i zaletami - oszczędza 5 dni researchu.", "options": [{"text": "GABI", "fc": "ESP", "correct": false}, {"text": "ZUZA", "fc": "FRA", "correct": false}, {"text": "MILENA", "fc": "POR", "correct": false}, {"text": "KORNELIA", "fc": "BRA", "correct": true}]}, {"cat": "Hydration Quiz", "subcat": "Kto to napisał?", "text": "Wkleja roboczy tekst newslettera do AI i prosi o przepisanie w dynamicznym stylu ze storytellingiem, plus 5 wariantów tematu maila z wysokim CTR.", "options": [{"text": "GABI", "fc": "ESP", "correct": false}, {"text": "ZUZA", "fc": "FRA", "correct": false}, {"text": "MILENA", "fc": "POR", "correct": false}, {"text": "KORNELIA", "fc": "BRA", "correct": true}]}, {"cat": "Hydration Quiz", "subcat": "Kto to napisał?", "text": "Ma nagranie 40-minutowego wywiadu z ekspertem - transkrybuje je i wrzuca do AI z prośbą o ustrukturyzowany artykuł z nagłówkami H2/H3 i najważniejszymi cytatami.", "options": [{"text": "GABI", "fc": "ESP", "correct": false}, {"text": "ZUZA", "fc": "FRA", "correct": false}, {"text": "MILENA", "fc": "POR", "correct": false}, {"text": "KORNELIA", "fc": "BRA", "correct": true}]}, {"cat": "Hydration Quiz", "subcat": "Kto to napisał?", "text": "Rano widzi viralowy trend na TikToku, który idealnie pasuje do marki - wrzuca opis do AI i prosi o scenariusz (audio, tekst na ekranie) dopasowany do grupy docelowej, żeby zespół nakręcił rolkę w 15 minut.", "options": [{"text": "GABI", "fc": "ESP", "correct": false}, {"text": "ZUZA", "fc": "FRA", "correct": false}, {"text": "MILENA", "fc": "POR", "correct": false}, {"text": "KORNELIA", "fc": "BRA", "correct": true}]}, {"cat": "Hydration Quiz", "subcat": "Kto to napisał?", "text": "Prelegent webinaru odchorował się godzinę przed startem - prosi AI o ekspresowy mail i SMS z przeprosinami i nowym terminem, zanim social media zaczną płonąć.", "options": [{"text": "GABI", "fc": "ESP", "correct": false}, {"text": "ZUZA", "fc": "FRA", "correct": false}, {"text": "MILENA", "fc": "POR", "correct": false}, {"text": "KORNELIA", "fc": "BRA", "correct": true}]}, {"cat": "Hydration Quiz", "subcat": "Kto to napisał?", "text": "Z jednego webinaru trzeba wyciągnąć grafiki, shortsy i reklamy - pyta AI, jak rozbić jeden materiał na wiele formatów pod różne kanały.", "options": [{"text": "GABI", "fc": "ESP", "correct": false}, {"text": "ZUZA", "fc": "FRA", "correct": false}, {"text": "MILENA", "fc": "POR", "correct": false}, {"text": "KORNELIA", "fc": "BRA", "correct": true}]}, {"cat": "Hydration Quiz", "subcat": "Kto to napisał?", "text": "Buduje w ClickUp cały ekosystem działu marketingu od zera - prosi AI o strukturę przestrzeni, folderów i statusów zadań, żeby nowe osoby wdrażały się w jeden dzień.", "options": [{"text": "GABI", "fc": "ESP", "correct": false}, {"text": "ZUZA", "fc": "FRA", "correct": false}, {"text": "MILENA", "fc": "POR", "correct": true}, {"text": "KORNELIA", "fc": "BRA", "correct": false}]}, {"cat": "Hydration Quiz", "subcat": "Kto to napisał?", "text": "Układa bazę szablonów w Canvie i bibliotekę komponentów w Figmie - pyta AI, jak nazwać pliki i foldery, żeby za rok dało się cokolwiek znaleźć.", "options": [{"text": "GABI", "fc": "ESP", "correct": false}, {"text": "ZUZA", "fc": "FRA", "correct": false}, {"text": "MILENA", "fc": "POR", "correct": true}, {"text": "KORNELIA", "fc": "BRA", "correct": false}]}, {"cat": "Hydration Quiz", "subcat": "Kto to napisał?", "text": "Przygotowuje brief na nowy projekt strony www i prosi AI o listę pytań, które musi zadać przed startem, żeby nic nie wróciło rykoszetem w połowie projektu.", "options": [{"text": "GABI", "fc": "ESP", "correct": false}, {"text": "ZUZA", "fc": "FRA", "correct": false}, {"text": "MILENA", "fc": "POR", "correct": true}, {"text": "KORNELIA", "fc": "BRA", "correct": false}]}, {"cat": "Hydration Quiz", "subcat": "Kto to napisał?", "text": "Za chwilę startuje współpraca z nową agencją SEO - wrzuca do AI ich ofertę i prosi o listę rzeczy do dopilnowania w umowie oraz KPI, które warto postawić od pierwszego miesiąca.", "options": [{"text": "GABI", "fc": "ESP", "correct": false}, {"text": "ZUZA", "fc": "FRA", "correct": false}, {"text": "MILENA", "fc": "POR", "correct": true}, {"text": "KORNELIA", "fc": "BRA", "correct": false}]}, {"cat": "Hydration Quiz", "subcat": "Kto to napisał?", "text": "Wdraża nowe narzędzie mailingowe i integrację z Pipedrive - pyta AI, jak zmapować pola i statusy, żeby handlowcy od razu widzieli, skąd przyszedł lead.", "options": [{"text": "GABI", "fc": "ESP", "correct": false}, {"text": "ZUZA", "fc": "FRA", "correct": false}, {"text": "MILENA", "fc": "POR", "correct": true}, {"text": "KORNELIA", "fc": "BRA", "correct": false}]}, {"cat": "Hydration Quiz", "subcat": "Kto to napisał?", "text": "Rozrysowuje ścieżkę customer journey - prosi AI o rozpisanie punktów styku klienta B2B od pierwszego kontaktu aż po podpisanie umowy.", "options": [{"text": "GABI", "fc": "ESP", "correct": false}, {"text": "ZUZA", "fc": "FRA", "correct": false}, {"text": "MILENA", "fc": "POR", "correct": true}, {"text": "KORNELIA", "fc": "BRA", "correct": false}]}, {"cat": "Hydration Quiz", "subcat": "Kto to napisał?", "text": "Pracuje nad zmianą wizerunku firmy - z „tej od cold mailingu” na kompletnego partnera B2B w sprzedaży (Sales House) - i pyta AI o komunikaty, które opowiedzą to bez korpo-nowomowy.", "options": [{"text": "GABI", "fc": "ESP", "correct": false}, {"text": "ZUZA", "fc": "FRA", "correct": false}, {"text": "MILENA", "fc": "POR", "correct": true}, {"text": "KORNELIA", "fc": "BRA", "correct": false}]}, {"cat": "Hydration Quiz", "subcat": "Kto to napisał?", "text": "Kończy tydzień: przegląda w ClickUp zadania całego zespołu i prosi AI o podsumowanie postępów do raportu dla zarządu - w trzech konkretnych punktach.", "options": [{"text": "GABI", "fc": "ESP", "correct": false}, {"text": "ZUZA", "fc": "FRA", "correct": false}, {"text": "MILENA", "fc": "POR", "correct": true}, {"text": "KORNELIA", "fc": "BRA", "correct": false}]}, {"cat": "Hydration Quiz", "subcat": "Kto to napisał?", "text": "Deleguje pracę: wkleja do AI listę projektów i dostępność dziewczyn, prosząc o propozycję podziału zadań na sprint tak, żeby nikt nie utonął.", "options": [{"text": "GABI", "fc": "ESP", "correct": false}, {"text": "ZUZA", "fc": "FRA", "correct": false}, {"text": "MILENA", "fc": "POR", "correct": true}, {"text": "KORNELIA", "fc": "BRA", "correct": false}]}, {"cat": "Hydration Quiz", "subcat": "Kto to napisał?", "text": "Planuje budżet marketingu na kwartał - pyta AI, jak rozłożyć środki między SEO, content i narzędzia, skoro dział dopiero się buduje.", "options": [{"text": "GABI", "fc": "ESP", "correct": false}, {"text": "ZUZA", "fc": "FRA", "correct": false}, {"text": "MILENA", "fc": "POR", "correct": true}, {"text": "KORNELIA", "fc": "BRA", "correct": false}]}];
+var PLAYER_FLAGS = {"POR": "<rect width=\"24\" height=\"40\" fill=\"#046a38\"/><rect x=\"24\" width=\"36\" height=\"40\" fill=\"#da291c\"/><circle cx=\"24\" cy=\"20\" r=\"8\" fill=\"#ffe900\"/><circle cx=\"24\" cy=\"20\" r=\"4.5\" fill=\"#da291c\"/>", "BRA": "<rect width=\"60\" height=\"40\" fill=\"#009739\"/><polygon points=\"30,5 55,20 30,35 5,20\" fill=\"#fedd00\"/><circle cx=\"30\" cy=\"20\" r=\"8.5\" fill=\"#012169\"/>", "ESP": "<rect width=\"60\" height=\"40\" fill=\"#aa151b\"/><rect y=\"10\" width=\"60\" height=\"20\" fill=\"#f1bf00\"/>", "FRA": "<rect width=\"20\" height=\"40\" fill=\"#0055a4\"/><rect x=\"20\" width=\"20\" height=\"40\" fill=\"#fff\"/><rect x=\"40\" width=\"20\" height=\"40\" fill=\"#ef4135\"/>"};
+
+/* ===== FLAGI DRUZYN (SVG, samowystarczalne) ===== */
+var TEAM_FLAGS = {
+  BRA:'<rect width="60" height="40" fill="#009739"/><polygon points="30,5 55,20 30,35 5,20" fill="#fedd00"/><circle cx="30" cy="20" r="8.5" fill="#012169"/>',
+  GER:'<rect width="60" height="13.3" fill="#000"/><rect y="13.3" width="60" height="13.4" fill="#dd0000"/><rect y="26.7" width="60" height="13.3" fill="#ffce00"/>',
+  POL:'<rect width="60" height="20" fill="#fff"/><rect y="20" width="60" height="20" fill="#dc143c"/>',
+  ARG:'<rect width="60" height="13.3" fill="#74acdf"/><rect y="13.3" width="60" height="13.4" fill="#fff"/><rect y="26.7" width="60" height="13.3" fill="#74acdf"/><circle cx="30" cy="20" r="4" fill="#f6b40e"/>',
+  ESP:'<rect width="60" height="40" fill="#aa151b"/><rect y="10" width="60" height="20" fill="#f1bf00"/>',
+  FRA:'<rect width="20" height="40" fill="#0055a4"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#ef4135"/>',
+  ITA:'<rect width="20" height="40" fill="#009246"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#ce2b37"/>',
+  NED:'<rect width="60" height="13.3" fill="#ae1c28"/><rect y="13.3" width="60" height="13.4" fill="#fff"/><rect y="26.7" width="60" height="13.3" fill="#21468b"/>'
+};
+var TEAMS = [
+  { code:"BRA", name:"Brazylia",  color:"#fedd00" },
+  { code:"GER", name:"Niemcy",    color:"#dd0000" },
+  { code:"POL", name:"Polska",    color:"#dc143c" },
+  { code:"ARG", name:"Argentyna", color:"#74acdf" },
+  { code:"ESP", name:"Hiszpania", color:"#f1bf00" },
+  { code:"FRA", name:"Francja",   color:"#3556e8" }
+];
+function teamFlag(code, cls){ return '<svg class="fl '+(cls||"")+'" viewBox="0 0 60 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+(TEAM_FLAGS[code]||"")+'</svg>'; }
+function playerFlag(fc, cls){ return '<svg class="fl '+(cls||"")+'" viewBox="0 0 60 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+(PLAYER_FLAGS[fc]||"")+'</svg>'; }
+function teamByCode(code){ for (var i=0;i<TEAMS.length;i++) if (TEAMS[i].code===code) return TEAMS[i]; return TEAMS[0]; }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];}); }
+function uid(){ return Math.random().toString(36).slice(2,10); }
+
+/* ===== WARSTWA KOMUNIKACJI (Transport) =====
+   Jednolite API: onValue(path,cb), set(path,v), update(path,patch), remove(path)
+   Dwie implementacje: FirebaseTransport (online) oraz LocalTransport (BroadcastChannel). */
+function firebaseReady(){
+  // ?local=1 wymusza tryb lokalny (testy/proby bez dotykania prawdziwej bazy)
+  if (/[?&]local=1/.test(location.search)) return false;
+  var c = FIREBASE_CONFIG;
+  if (!c || typeof c !== "object") return false;
+  var need = [c.apiKey, c.databaseURL, c.appId];
+  for (var i=0;i<need.length;i++){ if(!need[i] || String(need[i]).indexOf("PASTE")>=0 || String(need[i]).indexOf("WKLEJ")>=0) return false; }
+  return true;
+}
+function makeTransport(gameCode){
+  if (firebaseReady() && window.firebase && firebase.apps && firebase.apps.length) return new FirebaseTransport(gameCode);
+  return new LocalTransport(gameCode);
+}
+
+/* --- LOCAL: dziala miedzy kartami tej samej przegladarki --- */
+function LocalTransport(gameCode){
+  this.key = "isg_live_" + gameCode;
+  this.subs = {};
+  this._last = "";
+  this.bc = ("BroadcastChannel" in window) ? new BroadcastChannel(this.key) : null;
+  var self = this;
+  var handler = function(){ self._emitAll(); };
+  if (this.bc) this.bc.onmessage = handler;
+  window.addEventListener("storage", function(e){ if (e.key===self.key) self._emitAll(); });
+  if (this._read()===null) this._write({});
+  // NIEZAWODNY fallback: odpytywanie localStorage co 400 ms (dziala nawet na file:// i miedzy oknami)
+  this._poll = setInterval(function(){
+    var raw = "";
+    try{ raw = localStorage.getItem(self.key) || ""; }catch(e){}
+    if (raw !== self._last){ self._last = raw; self._emitAll(); }
+  }, 400);
+}
+LocalTransport.prototype._read = function(){ try{ var v=localStorage.getItem(this.key); return v===null?null:JSON.parse(v); }catch(e){ return {}; } };
+LocalTransport.prototype._write = function(obj){ try{ localStorage.setItem(this.key, JSON.stringify(obj)); }catch(e){} if (this.bc) this.bc.postMessage(1); this._emitAll(); };
+LocalTransport.prototype._getPath = function(root, path){ if(!path) return root; var parts=path.split("/"); var o=root; for(var i=0;i<parts.length;i++){ if(o==null) return undefined; o=o[parts[i]]; } return o; };
+LocalTransport.prototype._emitAll = function(){ var root=this._read()||{}; for(var p in this.subs){ var val=this._getPath(root,p); this.subs[p].forEach(function(cb){ cb(val===undefined?null:val); }); } };
+LocalTransport.prototype.onValue = function(path, cb){ (this.subs[path]=this.subs[path]||[]).push(cb); var root=this._read()||{}; cb(this._getPath(root,path)); };
+LocalTransport.prototype.set = function(path, val){ var root=this._read()||{}; if(!path){ root=val; } else { var parts=path.split("/"), o=root; for(var i=0;i<parts.length-1;i++){ if(o[parts[i]]==null) o[parts[i]]={}; o=o[parts[i]]; } o[parts[parts.length-1]]=val; } this._write(root); };
+LocalTransport.prototype.update = function(path, patch){ var cur=null; { var root=this._read()||{}; cur=this._getPath(root,path); } cur = (cur&&typeof cur==="object")?cur:{}; for(var k in patch) cur[k]=patch[k]; this.set(path, cur); };
+LocalTransport.prototype.remove = function(path){ this.set(path, null); };
+
+/* --- FIREBASE: prawdziwy multiplayer miedzy urzadzeniami --- */
+function FirebaseTransport(gameCode){
+  this.base = "games/" + gameCode;
+  this.db = firebase.database();
+}
+FirebaseTransport.prototype._ref = function(path){ return this.db.ref(this.base + (path? "/"+path : "")); };
+FirebaseTransport.prototype.onValue = function(path, cb){ this._ref(path).on("value", function(snap){ cb(snap.val()); }); };
+FirebaseTransport.prototype.set = function(path, val){ this._ref(path).set(val); };
+FirebaseTransport.prototype.update = function(path, patch){ this._ref(path).update(patch); };
+FirebaseTransport.prototype.remove = function(path){ this._ref(path).remove(); };
+
+/* Ladowanie SDK Firebase tylko gdy jest config */
+function loadFirebase(done){
+  if (!firebaseReady()){ done(); return; }
+  if (window.firebase && firebase.apps && firebase.apps.length){ done(); return; }
+  var s1=document.createElement("script"); s1.src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js";
+  s1.onload=function(){ var s2=document.createElement("script"); s2.src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"; s2.onload=function(){ try{ firebase.initializeApp(FIREBASE_CONFIG); }catch(e){} done(); }; document.head.appendChild(s2); };
+  document.head.appendChild(s1);
+}
+
+/* ===== WSPOLNE ===== */
+var QUESTION_TIME = 20;         // sekund na pytanie
+var MAX_PTS = 1000;             // maks pkt za blyskawiczna poprawna odpowiedz
+var STAGE_MS = 3200;            // dlugosc cinematic przejscia etapu
+
+/* Fullscreen przejscie etapu - wspolne dla hosta i graczy */
+var _lastStageSfx="";
+function stageSfx(key){ if(_lastStageSfx===key) return; _lastStageSfx=key; sfxHost("stage"); }
+function stageOverlayHtml(name, sub){
+  return '<div class="stage-ov" role="status">'+
+    '<div class="stage-beams" aria-hidden="true"><i></i><i></i><i></i><i></i></div>'+
+    '<div class="stage-inner">'+
+      '<div class="stage-kicker">MUNDIAL AI CHAMPIONSHIP 2026</div>'+
+      '<div class="stage-title">'+esc(name)+'</div>'+
+      (sub? '<div class="stage-sub">'+esc(sub)+'</div>' : '')+
+      '<div class="stage-line" aria-hidden="true"></div>'+
+    '</div></div>';
+}
+var app = document.getElementById("app");
+var rolechip = document.getElementById("rolechip");
+var codePill = document.getElementById("code-pill");
+var gameCodeEl = document.getElementById("game-code");
+var SHAPES = ["\u25B2","\u25C6","\u25CF","\u25A0"];
+var LABELS = ["A","B","C","D"];
+
+function qs(name){ var m=new RegExp("[?&]"+name+"=([^&]*)").exec(location.search); return m?decodeURIComponent(m[1]):null; }
+function showCode(code){ gameCodeEl.textContent=code; codePill.style.display=""; }
+
+// Kolejnosc pytan w sesji: turniej w 4 etapach (jak prawdziwy mundial) + mini-gry + AI TIMEOUT
+function buildRoundPlan(){
+  var mk = []; var hy = [];
+  QUESTION_BANK.forEach(function(q,i){ if(q.cat==="Hydration Quiz") hy.push(i); else mk.push(i); });
+  shuffle(mk); shuffle(hy);
+  var plan = [];
+  plan.push({ type:"stage", key:"r16", name:"1/8 FINAŁU", sub:"Runda otwarcia • Marketing & AI" });
+  plan.push({ type:"questions", items: mk.slice(0,5) });
+  plan.push({ type:"minigame", game:"heading" });
+  plan.push({ type:"stage", key:"qf", name:"ĆWIERĆFINAŁ", sub:"Hydration Quiz • Kto to napisał?" });
+  plan.push({ type:"questions", items: hy.slice(0,6) });
+  plan.push({ type:"minigame", game:"penalty" });
+  plan.push({ type:"stage", key:"sf", name:"PÓŁFINAŁ", sub:"Robi się gorąco" });
+  plan.push({ type:"questions", items: mk.slice(5,10) });
+  plan.push({ type:"timeout" });
+  plan.push({ type:"stage", key:"f", name:"WIELKI FINAŁ", sub:"Wszystko albo nic" });
+  plan.push({ type:"questions", items: hy.slice(6,11) });
+  return plan;
+}
+function stageOfPlanIdx(plan, idx){
+  var name=""; if(!plan) return name;
+  for (var i=0;i<=idx && i<plan.length;i++){ if(plan[i].type==="stage") name=plan[i].name; }
+  return name;
+}
+function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+
+function optionText(q, i){ return q.options[i] ? q.options[i].text : ""; }
+function correctIndex(q){ for(var i=0;i<q.options.length;i++) if(q.options[i].correct) return i; return 0; }
+
+/* ============================================================
+   HOST
+   ============================================================ */
+function initHost(T, code){
+  rolechip.textContent="HOST / EKRAN GLOWNY"; rolechip.className="rolechip host"; rolechip.style.display=""; showCode(code);
+  // host jest autorytetem, ale NIE kasuje trwajacej gry przy odswiezeniu
+  var plan = null;
+  var didInit = false;
+  function newGame(){
+    plan = buildRoundPlan();
+    T.set("meta", { code:code, createdTs:Date.now() });
+    T.set("plan", plan);
+    T.set("round", null);
+    T.set("players", {});
+    T.set("answers", {});
+    T.set("state", { phase:"lobby", planIdx:-1, qNo:0, qTotal:0 });
+  }
+  // stan lokalny hosta - deklaracje PRZED subskrypcjami (LocalTransport wola callbacki synchronicznie)
+  var players = {};
+  var answers = {};
+  var st = { phase:"lobby", planIdx:-1 };
+  var round = null;
+  var timerHandle=null, deadline=0;
+  T.onValue("plan", function(v){ if(v) plan=v; });
+  T.onValue("players", function(v){ players=v||{}; renderHostByState(); });
+  T.onValue("answers", function(v){ answers=v||{}; renderHostByState(); });
+  T.onValue("state", function(v){
+    if (!didInit){
+      didInit = true;
+      if (!v){ newGame(); return; }   // brak gry -> stworz nowa
+    }
+    if (v){ st=v; tryResumeTimer(); renderHostByState(); }
+  });
+  T.onValue("round", function(v){ round=v; tryResumeTimer(); renderHostByState(); });
+
+  // odzyskanie zegara po odswiezeniu hosta w trakcie pytania
+  function tryResumeTimer(){
+    if (timerHandle || !st || st.phase!=="question") return;
+    if (!round || !round.startTs) return;
+    beginTimer(round.startTs + (round.time||QUESTION_TIME)*1000);
+  }
+
+  function playerList(){ return Object.keys(players).map(function(id){ return players[id]; }).filter(Boolean); }
+  function teamTotals(){
+    var tot={}; TEAMS.forEach(function(t){ tot[t.code]=0; });
+    playerList().forEach(function(p){ if(tot[p.team]==null) tot[p.team]=0; tot[p.team]+=(p.score||0); });
+    return tot;
+  }
+
+  function renderHostByState(){
+    if (st.phase==="lobby") return renderLobby();
+    if (st.phase==="stage") return renderStageHost();
+    if (st.phase==="question") return renderQuestion(false);
+    if (st.phase==="reveal") return renderQuestion(true);
+    if (st.phase==="break") return renderBreak();
+    if (st.phase==="timeout") return renderTimeoutHost();
+    if (st.phase==="final") return renderFinal();
+  }
+
+  function renderLobby(){
+    var pl = playerList();
+    var byTeam = {};
+    pl.forEach(function(p){ (byTeam[p.team]=byTeam[p.team]||[]).push(p); });
+    app.innerHTML =
+      '<div class="card"><span class="eyebrow gold">&#128227; POCZEKALNIA (LOBBY)</span>'+
+      '<h1>Do\u0142\u0105czaj\u0105 zawodnicy... <span class="glow">'+pl.length+'</span></h1>'+
+      '<p class="lead">Poprosi zespo\u0142 o wej\u015bcie na stron\u0119 gracza i wpisanie ksywki. Ka\u017cdy trafia losowo do jednej z reprezentacji (miks dzia\u0142\u00f3w). Gdy wszyscy s\u0105 - klik <b>START</b>.</p>'+
+      '<div class="note"><b>Jak do\u0142\u0105czy\u0107 (gracze):</b> ten sam adres co Tw\u00f3j, ale z ko\u0144c\u00f3wk\u0105 <b>?mode=player</b> '+
+        (firebaseReady()? ('oraz <b>&amp;code='+code+'</b>. Kod gry: <b>'+code+'</b>.') : '(tryb lokalny: otw\u00f3rz kolejne karty w <b>tej samej przegl\u0105darce</b>).')+'</div>'+
+      '<div class="players-grid">'+ (pl.length? pl.map(function(p){ var t=teamByCode(p.team); return '<span class="pchip">'+teamFlag(p.team)+' '+esc(p.nick)+' <span class="teamtag" style="background:'+t.color+'">'+t.name+'</span></span>'; }).join("") : '<span class="muted">Nikt jeszcze nie do\u0142\u0105czy\u0142...</span>') +'</div>'+
+      '<div class="kpi">'+TEAMS.map(function(t){ var n=(byTeam[t.code]||[]).length; return '<div class="k"><b>'+n+'</b><span>'+t.name+'</span></div>'; }).join("")+'</div>'+
+      '<div class="hostbar"><button class="btn big" id="host-start" '+(pl.length?"":"disabled")+'>&#9654; START ROZGRYWKI</button>'+
+        '<button class="btn ghost" id="host-reset">&#128260; Reset lobby (ten sam kod)</button>'+
+        '<button class="btn ghost" id="host-new">&#10133; Nowa gra (NOWY kod)</button></div>'+
+      (pl.length? '' : '<p class="qr-hint" style="color:var(--wc-yellow)">Przycisk START uaktywni si\u0119, gdy do\u0142\u0105czy pierwszy gracz.</p>')+
+      '<p class="qr-hint"><b>Reset lobby</b> = czy\u015bci graczy i wyniki, kod (<b>'+code+'</b>) zostaje ten sam (linki graczy dzia\u0142aj\u0105 dalej). <b>Nowa gra (NOWY kod)</b> = losuje \u015bwie\u017cy kod, gracze musz\u0105 wej\u015b\u0107 ponownie z nowym linkiem.</p>'+
+      '<p class="qr-hint">Wskaz\u00f3wka: udost\u0119pnij ten ekran przez Teams/Meet (screen-share). Gracze patrz\u0105 na w\u0142asne laptopy.</p>'+
+      '</div>';
+    var s=document.getElementById("host-start"); if(s) s.onclick=startPlan;
+    var r=document.getElementById("host-reset"); if(r) r.onclick=function(){ if(confirm("Wyczy\u015bci\u0107 graczy i wyniki? Kod gry ("+code+") zostaje ten sam - gracze nie musz\u0105 dolaczac ponownie.")) newGame(); };
+    var ng=document.getElementById("host-new"); if(ng) ng.onclick=function(){ if(confirm("Rozpocz\u0105\u0107 now\u0105 gr\u0119 z NOWYM kodem? Obecni gracze b\u0119d\u0105 musieli wej\u015b\u0107 ponownie (nowy link).")){ try{ localStorage.removeItem("isg_host_code"); }catch(e){} location.href = location.pathname + "?mode=host"; } };
+  }
+
+  function startPlan(){
+    if (!plan){ plan = buildRoundPlan(); T.set("plan", plan); }
+    advanceToBlock(0);
+  }
+
+  function questionsBefore(idx){ var n=0; for(var i=0;i<idx && i<plan.length;i++){ if(plan[i].type==="questions") n+=plan[i].items.length; } return n; }
+  function qNumber(planIdx,itemPos){ return questionsBefore(planIdx)+itemPos+1; }
+
+  function advanceToBlock(idx){
+    if (!plan){ plan = buildRoundPlan(); T.set("plan", plan); }
+    if (idx >= plan.length){ endGame(); return; }
+    var block = plan[idx];
+    if (block.type==="questions"){ askQuestion(idx, 0); }
+    else if (block.type==="stage"){ startStage(idx, block); }
+    else if (block.type==="timeout"){ startTimeout(idx); }
+    else { startBreak(idx, block.game); }
+  }
+
+  /* --- przejscie etapu turnieju (cinematic, ~3 s) --- */
+  var stageTimer=null;
+  function startStage(idx, block){
+    clearInterval(timerHandle); timerHandle=null;
+    T.set("round", null);
+    T.set("state", { phase:"stage", planIdx:idx, stageName:block.name, stageSub:block.sub||"", stageKey:block.key||"", qNo:st.qNo||0, qTotal:st.qTotal||totalQuestions() });
+    clearTimeout(stageTimer);
+    stageTimer=setTimeout(function(){ stageTimer=null; advanceToBlock(idx+1); }, STAGE_MS);
+  }
+  function renderStageHost(){
+    // po odswiezeniu hosta w trakcie przejscia: dokoncz przejscie
+    if (!stageTimer){
+      var idx = st.planIdx==null? 0 : st.planIdx;
+      stageTimer=setTimeout(function(){ stageTimer=null; advanceToBlock(idx+1); }, STAGE_MS);
+    }
+    app.innerHTML = stageOverlayHtml(st.stageName||"", st.stageSub||"");
+    stageSfx("h"+(st.planIdx||0));
+  }
+
+  /* --- AI TIMEOUT: host pokazuje AI na zywo --- */
+  function startTimeout(idx){
+    clearInterval(timerHandle); timerHandle=null;
+    T.set("round", null);
+    T.set("state", { phase:"timeout", planIdx:idx, qNo:st.qNo||0, qTotal:st.qTotal||totalQuestions() });
+  }
+  function renderTimeoutHost(){
+    app.innerHTML =
+      '<div class="card"><span class="eyebrow gold">🤖 PRZERWA TECHNICZNA</span>'+
+      '<h1>AI <span class="glow">TIMEOUT</span></h1>'+
+      '<p class="lead">Sędzia zarządza przerwę! Czas na <b>pokaz AI na żywo</b> - host demonstruje, jak sztuczna inteligencja pracuje w praktyce.</p>'+
+      '<div class="trophy">🤖</div>'+
+      renderTeamRankInline()+
+      '<div class="hostbar"><button class="btn big" id="host-timeout-next">▶ Wznów mecz - WIELKI FINAŁ</button></div></div>';
+    var b=document.getElementById("host-timeout-next");
+    if(b) b.onclick=function(){ advanceToBlock((st.planIdx==null?0:st.planIdx)+1); };
+  }
+  var _lastNext=0;
+  function nextInBlock(){
+    var now=Date.now(); if (now-_lastNext<500) return; _lastNext=now;  // ochrona przed podwojnym klikiem
+    if (!plan){ endGame(); return; }
+    var pi = (st.planIdx==null?0:st.planIdx);
+    var block = plan[pi];
+    var np = (st.itemPos==null?0:st.itemPos) + 1;
+    if (!block || block.type!=="questions" || np >= block.items.length){ advanceToBlock(pi+1); }
+    else askQuestion(pi, np);
+  }
+
+  function askQuestion(planIdx, itemPos){
+    var block = plan[planIdx];
+    var qIdx = block.items[itemPos];
+    var q = QUESTION_BANK[qIdx];
+    var order = shuffle(q.options.map(function(_,i){return i;}));   // pomieszaj opcje
+    var opts = order.map(function(oi){ return { text:q.options[oi].text, fc:q.options[oi].fc||null, correct:q.options[oi].correct }; });
+    var correct = 0; opts.forEach(function(o,i){ if(o.correct) correct=i; });
+    T.set("answers", {});
+    T.set("round", { cat:q.cat, subcat:q.subcat||"", text:q.text, opts:opts.map(function(o){return {text:o.text, fc:o.fc};}), n:opts.length, correct:correct, startTs:Date.now(), time:QUESTION_TIME });
+    T.set("state", { phase:"question", planIdx:planIdx, itemPos:itemPos, qNo:qNumber(planIdx,itemPos), qTotal:totalQuestions() });
+    beginTimer();
+  }
+  function totalQuestions(){ var n=0; if(!plan) return 0; plan.forEach(function(b){ if(b.type==="questions") n+=b.items.length; }); return n; }
+
+  function beginTimer(deadlineTs){
+    clearInterval(timerHandle);
+    deadline = deadlineTs || (Date.now() + QUESTION_TIME*1000);
+    timerHandle = setInterval(function(){
+      var left = Math.max(0, deadline-Date.now());
+      updateTimerUI(left);
+      var pl=playerList().length, ans=Object.keys(answers||{}).length;
+      if (left<=0 || (pl>0 && ans>=pl)){ clearInterval(timerHandle); timerHandle=null; reveal(); }
+    }, 200);
+  }
+  function reveal(){
+    clearInterval(timerHandle); timerHandle=null;
+    // policz punkty, serie i statystyki graczy
+    var r=round; if(!r) return;
+    var upd={};
+    var correctN=0, answeredN=0;
+    Object.keys(answers||{}).forEach(function(pid){
+      var a=answers[pid]; if(!a) return;
+      var p=players[pid]; if(!p) return;
+      answeredN++;
+      var pts=0;
+      if (a.opt===r.correct){
+        var frac = Math.max(0, 1 - (a.t/((r.time||QUESTION_TIME)*1000)));
+        pts = Math.round(MAX_PTS*(0.5+0.5*frac));
+        correctN++;
+        p.streak=(p.streak||0)+1;
+        if (p.streak>(p.bestStreak||0)) p.bestStreak=p.streak;
+        p.goals=(p.goals||0)+1;
+        if (p.fastest==null || a.t<p.fastest) p.fastest=a.t;
+      } else {
+        p.streak=0;
+      }
+      p.score=(p.score||0)+pts; p.lastPts=pts;
+      upd[pid]=p;
+    });
+    // gracze bez odpowiedzi: lastPts 0, seria przerwana
+    playerList().forEach(function(p){ if(!(answers||{})[p.id]){ p.lastPts=0; p.streak=0; upd[p.id]=p; } });
+    // zapis per-gracz (update), nie nadpisujemy calego wezla "players"
+    if (Object.keys(upd).length) T.update("players", upd);
+    T.set("state", { phase:"reveal", planIdx:st.planIdx, itemPos:st.itemPos, qNo:st.qNo, qTotal:st.qTotal,
+                     correctN:correctN, answeredN:answeredN });
+  }
+
+  function renderQuestion(revealed){
+    var r=round; if(!r){ app.innerHTML='<div class="card"><p class="lead">\u0141adowanie pytania...</p></div>'; return; }
+    var ans=answers||{}; var counts=[0,0,0,0]; var answered=0;
+    Object.keys(ans).forEach(function(pid){ var a=ans[pid]; if(a&&a.opt!=null){ counts[a.opt]++; answered++; } });
+    var totalP=playerList().length;
+    var optHtml=r.opts.map(function(o,i){
+      var cls=["a","b","c","d"][i];
+      var extra = revealed ? (i===r.correct?" correct":" dim") : "";
+      // liczniki odpowiedzi pokazujemy dopiero po odkryciu (bez podpowiadania w trakcie)
+      var cnt = revealed ? '<span class="cnt">'+counts[i]+'</span>' : '';
+      var fl = o.fc ? playerFlag(o.fc)+' ' : '';
+      return '<div class="opt-host '+cls+extra+'"><span class="lab">'+SHAPES[i]+'</span><span>'+fl+esc(o.text)+'</span>'+cnt+'</div>';
+    }).join("");
+    var pct = totalP? Math.round(answered/totalP*100):0;
+    app.innerHTML =
+      '<div class="card">'+
+      '<div class="qmeta"><span class="qcat">'+esc(r.cat)+(r.subcat?' &bull; '+esc(r.subcat):'')+' &bull; Pytanie '+st.qNo+'/'+st.qTotal+'</span>'+
+        '<div class="timer-big" id="timerbig" style="--tp:100%"><span id="timernum">'+QUESTION_TIME+'</span></div></div>'+
+      '<div class="qtext">'+esc(r.text)+'</div>'+
+      '<div class="opts-host">'+optHtml+'</div>'+
+      '<div class="answer-meter"><span>Odpowiedzia\u0142o: '+answered+'/'+totalP+'</span><div class="bar"><div style="width:'+pct+'%"></div></div></div>'+
+      (revealed? renderTeamRankInline()+'<div class="hostbar"><button class="btn big" id="host-next">&#9654; Dalej</button></div>'
+               : '<div class="hostbar"><button class="btn ghost" id="host-skip">&#9193; Poka\u017c odpowied\u017a teraz</button></div>')+
+      '</div>';
+    if (revealed){ var n=document.getElementById("host-next"); if(n) n.onclick=nextInBlock; sfxHost("reveal"); }
+    else { var sk=document.getElementById("host-skip"); if(sk) sk.onclick=reveal; }
+  }
+  function updateTimerUI(left){
+    var num=document.getElementById("timernum"), big=document.getElementById("timerbig");
+    if(num) num.textContent=Math.ceil(left/1000);
+    if(big) big.style.setProperty("--tp",(left/(QUESTION_TIME*1000)*100)+"%");
+  }
+
+  function renderTeamRankInline(){
+    var tot=teamTotals();
+    var arr=TEAMS.map(function(t){ return {t:t, pts:tot[t.code]||0}; }).sort(function(a,b){return b.pts-a.pts;});
+    var max=Math.max(1, arr[0].pts);
+    return '<h2 style="margin-top:20px">&#127942; Ranking dru\u017cyn</h2><div class="teamrank">'+arr.map(function(x,i){
+      return '<div class="trow"><div class="fillbg" style="width:'+(x.pts/max*100)+'%"></div>'+
+        '<div class="pos">'+(i===0?"&#129351;":i===1?"&#129352;":i===2?"&#129353;":(i+1))+'</div>'+
+        teamFlag(x.t.code)+'<div><div class="tn">'+x.t.name+'</div></div>'+
+        '<div class="pts">'+x.pts+'</div></div>';
+    }).join("")+'</div>';
+  }
+
+  function startBreak(planIdx, game){
+    T.set("round", null);
+    T.set("state", { phase:"break", planIdx:planIdx, game:game, qNo:st.qNo||0, qTotal:st.qTotal||totalQuestions() });
+  }
+  function renderBreak(){
+    var game = st.game||"heading";
+    var label = game==="penalty" ? "Rzuty karne" : "\u017bonglerka g\u0142\u00f3wkami";
+    app.innerHTML =
+      '<div class="card"><span class="eyebrow gold">&#9917; PRZERWA W SZATNI</span>'+
+      '<h1>Mini-gra: <span class="glow">'+label+'</span></h1>'+
+      '<p class="lead">Zawodnicy graj\u0105 teraz <b>na swoich laptopach</b> - kto zdob\u0119dzie wi\u0119cej, dorzuca punkty swojej reprezentacji. Ty mo\u017cesz odliczy\u0107 czas na g\u0142os.</p>'+
+      '<div class="trophy">'+(game==="penalty"?"&#129355;":"&#9917;")+'</div>'+
+      renderTeamRankInline()+
+      '<div class="hostbar"><button class="btn big" id="host-afterbreak">&#9654; Koniec przerwy - dalej</button></div></div>';
+    var b=document.getElementById("host-afterbreak"); if(b) b.onclick=function(){ advanceToBlock((st.planIdx==null?0:st.planIdx)+1); };
+  }
+
+  function endGame(){ clearInterval(timerHandle); T.set("round",null); T.set("state",{phase:"final",qNo:st.qNo||0,qTotal:st.qTotal||totalQuestions()}); }
+  function renderFinal(){
+    var tot=teamTotals();
+    var arr=TEAMS.map(function(t){ return {t:t, pts:tot[t.code]||0}; }).sort(function(a,b){return b.pts-a.pts;});
+    var win=arr[0];
+    var max=Math.max(1, win.pts);
+    app.innerHTML =
+      '<div class="card"><span class="eyebrow gold">&#127937; KONIEC - CEREMONIA</span>'+
+      '<div class="trophy">&#127942;</div>'+
+      '<div class="winner">Mistrz: '+win.t.name+'!</div>'+
+      '<div class="teamrank">'+arr.map(function(x,i){
+        return '<div class="trow"><div class="fillbg" style="width:'+(x.pts/max*100)+'%"></div>'+
+          '<div class="pos">'+(i===0?"&#129351;":i===1?"&#129352;":i===2?"&#129353;":(i+1))+'</div>'+
+          teamFlag(x.t.code)+'<div><div class="tn">'+x.t.name+'</div></div><div class="pts">'+x.pts+'</div></div>';
+      }).join("")+'</div>'+
+      '<div class="hostbar"><button class="btn big" id="host-again">&#128260; Nowa gra</button></div></div>';
+    var a=document.getElementById("host-again"); if(a) a.onclick=function(){ location.reload(); };
+    sfxHost("final");
+  }
+}
+
+/* ============================================================
+   GRACZ
+   ============================================================ */
+function initPlayer(T, code){
+  rolechip.textContent="GRACZ"; rolechip.className="rolechip"; rolechip.style.display="";
+  if (firebaseReady()) showCode(code);
+  var myId = sessionStorage.getItem("isg_pid_"+code);
+  var myNick = sessionStorage.getItem("isg_nick_"+code);
+  var myTeam = sessionStorage.getItem("isg_team_"+code);
+  var st={phase:"lobby"}, round=null, answered=false, lastRoundKey="";
+  var timerHandle=null, deadline=0, players={};
+
+  T.onValue("players", function(v){ players=v||{}; });
+  T.onValue("state", function(v){ st=v||{phase:"lobby"}; renderPlayer(); });
+  T.onValue("round", function(v){ round=v; renderPlayer(); });
+
+  // Klawiatura (laptopy): A/B/C/D lub 1-4 = odpowiedz; Spacja = tap w mini-grze
+  document.addEventListener("keydown", function(e){
+    if (st && st.phase==="question" && round && !answered){
+      var map={a:0,b:1,c:2,d:3,"1":0,"2":1,"3":2,"4":3};
+      var k=(e.key||"").toLowerCase();
+      if (map[k]!=null){ submitAnswer(map[k]); e.preventDefault(); }
+    } else if (st && st.phase==="break"){
+      if (e.key===" " || e.code==="Space"){ if (mgHit) mgHit(); e.preventDefault(); }
+    }
+  });
+
+  if (!myId || !myNick){ renderJoin(); } else { renderPlayer(); }
+
+  function renderJoin(){
+    app.innerHTML =
+      '<div class="card"><span class="eyebrow">&#127918; DO\u0141\u0104CZ DO GRY</span>'+
+      '<h1>Wpisz swoj\u0105 <span class="glow">ksywk\u0119</span></h1>'+
+      '<p class="lead">Trafisz losowo do jednej z reprezentacji mundialowych. Grasz o punkty dla ca\u0142ej dru\u017cyny!</p>'+
+      '<div class="row"><input class="txt" id="nick" maxlength="20" placeholder="np. Kasia z SEO" autocomplete="off"></div>'+
+      '<div class="hostbar"><button class="btn big" id="joinbtn">&#9654; Wchodz\u0119 na boisko</button></div>'+
+      (firebaseReady()? '' : '<div class="note">Tryb lokalny: grasz w tej samej przegl\u0105darce co host (kolejne karty).</div>')+
+      '</div>';
+    var inp=document.getElementById("nick");
+    var jb=document.getElementById("joinbtn");
+    inp.focus();
+    function join(){
+      var nick=(inp.value||"").trim(); if(!nick){ inp.focus(); return; }
+      myId = myId || uid();
+      // losowy przydzial do druzyny, ale rownowaz liczebnosc
+      var counts={}; TEAMS.forEach(function(t){counts[t.code]=0;});
+      Object.keys(players).forEach(function(pid){ var p=players[pid]; if(p&&counts[p.team]!=null) counts[p.team]++; });
+      var min=Infinity; TEAMS.forEach(function(t){ if(counts[t.code]<min) min=counts[t.code]; });
+      var pool=TEAMS.filter(function(t){ return counts[t.code]===min; });
+      myTeam=pool[Math.floor(Math.random()*pool.length)].code;
+      sessionStorage.setItem("isg_pid_"+code,myId);
+      sessionStorage.setItem("isg_nick_"+code,nick);
+      sessionStorage.setItem("isg_team_"+code,myTeam);
+      myNick=nick;
+      T.set("players/"+myId, { id:myId, nick:nick, team:myTeam, score:0, lastPts:0, streak:0, bestStreak:0, goals:0 });
+      renderPlayer();
+    }
+    jb.onclick=join;
+    inp.onkeydown=function(e){ if(e.key==="Enter") join(); };
+  }
+
+  function renderPlayer(){
+    if (!myId || !myNick){ return; }
+    var t=teamByCode(myTeam);
+    if (st.phase==="lobby"){
+      app.innerHTML='<div class="card"><div class="player-wait"><div class="big-emoji">'+"\u23F3"+'</div>'+
+        '<h1>Cze\u015b\u0107, '+esc(myNick)+'!</h1><p class="lead">Grasz dla: <b style="color:'+t.color+'">'+teamFlag(myTeam)+' '+t.name+'</b></p>'+
+        '<p class="muted">Czekamy na start rozgrywki od hosta...</p></div></div>';
+      return;
+    }
+    if (st.phase==="stage"){ breakActiveKey=""; app.innerHTML=stageOverlayHtml(st.stageName||"", st.stageSub||""); stageSfx("p"+(st.planIdx||0)); return; }
+    if (st.phase==="question" && round){ breakActiveKey=""; renderPad(); return; }
+    if (st.phase==="reveal"){ breakActiveKey=""; renderReveal(); return; }
+    if (st.phase==="break"){ renderPlayerBreak(); return; }
+    if (st.phase==="timeout"){ breakActiveKey=""; renderPlayerTimeout(); return; }
+    if (st.phase==="final"){ breakActiveKey=""; renderPlayerFinal(); return; }
+  }
+
+  function submitAnswer(opt){
+    if (answered || st.phase!=="question" || !round) return;
+    if (opt<0 || opt>=(round.n||4)) return;
+    answered=true;
+    var elapsed=Date.now()-(round.startTs||Date.now());
+    T.set("answers/"+myId, { opt:opt, t:elapsed });
+    var pad=document.getElementById("pad");
+    if (pad){
+      var btn=pad.querySelector('.padbtn[data-opt="'+opt+'"]');
+      if (btn) btn.classList.add("chosen");
+      pad.querySelectorAll(".padbtn").forEach(function(x){ x.disabled=true; });
+    }
+    var s=document.createElement("div"); s.className="player-status"; s.innerHTML="Odpowied\u017a wys\u0142ana! &#9989;"; app.appendChild(s);
+    sfxHost("tap");
+  }
+  function roundKey(){ return round? (round.startTs+"_"+round.text.slice(0,10)) : ""; }
+  function renderPad(){
+    clearInterval(timerHandle);
+    if (roundKey()!==lastRoundKey){ answered=false; lastRoundKey=roundKey(); }
+    var n=round.n||4;
+    var padCls = n<=3 ? "pad three" : "pad";
+    var btns="";
+    for (var i=0;i<4;i++){
+      var cls=["a","b","c","d"][i];
+      var hidden = i>=n ? " hide" : "";
+      btns+='<button class="padbtn '+cls+hidden+'" data-opt="'+i+'"'+(answered?" disabled":"")+'><span class="shape">'+SHAPES[i]+'</span> '+LABELS[i]+'</button>';
+    }
+    app.innerHTML='<div class="player-timer" id="ptimer">'+QUESTION_TIME+'</div>'+
+      '<div class="'+padCls+'" id="pad">'+btns+'</div>'+
+      (answered? '<div class="player-status">Odpowied\u017a wys\u0142ana! &#9989; Czekaj na wynik...</div>'
+               : '<p class="qr-hint" style="text-align:center">Kliknij przycisk albo u\u017cyj klawiszy <b>A B C D</b> (lub 1-4) na klawiaturze.</p>')+'';
+    if (!answered){
+      var pad=document.getElementById("pad");
+      pad.querySelectorAll(".padbtn").forEach(function(b){
+        b.onclick=function(){ submitAnswer(parseInt(b.getAttribute("data-opt"),10)); };
+      });
+    }
+    deadline=(round.startTs||Date.now())+QUESTION_TIME*1000;
+    timerHandle=setInterval(function(){
+      var left=Math.max(0,deadline-Date.now());
+      var el=document.getElementById("ptimer"); if(el) el.textContent=Math.ceil(left/1000);
+      if(left<=0){ clearInterval(timerHandle); }
+    },200);
+  }
+
+  function renderReveal(){
+    clearInterval(timerHandle);
+    var me=players[myId]||{}; var t=teamByCode(myTeam);
+    var got=(me.lastPts||0)>0;
+    app.innerHTML='<div class="card"><div class="player-wait">'+
+      '<div class="big-emoji">'+(got?"\u2705":"\u274C")+'</div>'+
+      '<h1>'+(got? '+'+me.lastPts+' pkt!':'Tym razem nie...')+'</h1>'+
+      '<p class="lead">Tw\u00f3j wynik: <b>'+(me.score||0)+'</b> pkt dla '+teamFlag(myTeam)+' <b style="color:'+t.color+'">'+t.name+'</b></p>'+
+      '<p class="muted">Patrz na g\u0142\u00f3wny ekran - host poka\u017ce ranking i odpali kolejne pytanie.</p></div></div>';
+  }
+
+  var breakActiveKey = "";
+  function renderPlayerBreak(){
+    clearInterval(timerHandle);
+    var game=st.game||"heading";
+    var key = (st.planIdx==null?"x":st.planIdx)+"_"+game;
+    if (breakActiveKey===key) return;   // juz uruchomiona ta przerwa - nie restartuj przy sync
+    breakActiveKey = key;
+    startBreakGame(game);
+  }
+
+  /* prosta mini-gra w przerwie: klikaj/tapuj pilke, kazdy trik = pkt dla druzyny */
+  var breakIv=null, mgHit=null;
+  function startBreakGame(game){
+    if (breakIv){ clearInterval(breakIv); breakIv=null; }
+    var label = game==="penalty"?"Rzuty karne (tap!)":"\u017bonglerka (tap!)";
+    var emoji = "\u26BD";
+    var seconds=15, taps=0, running=true;
+    app.innerHTML='<div class="card"><span class="eyebrow gold">&#9917; PRZERWA - MINI-GRA</span>'+
+      '<h1>'+label+'</h1><p class="lead">Klikaj pi\u0142k\u0119 albo naciskaj <b>SPACJ\u0118</b> jak najszybciej! Ka\u017cde trafienie to punkty dla Twojej dru\u017cyny.</p>'+
+      '<div style="text-align:center;margin:10px 0"><button id="ball" style="font-size:5rem;background:none;border:none;cursor:pointer;transition:transform .08s">'+emoji+'</button></div>'+
+      '<div class="kpi"><div class="k"><b id="mgtaps">0</b><span>trafienia</span></div><div class="k"><b id="mgtime">'+seconds+'</b><span>sekund</span></div></div>'+
+      '<p class="muted" id="mgmsg">Graj do ko\u0144ca czasu!</p></div>';
+    var ball=document.getElementById("ball");
+    function hit(){ if(!running) return; taps++; var tEl=document.getElementById("mgtaps"); if(tEl) tEl.textContent=taps; if(ball){ ball.style.transform="scale(1.25)"; setTimeout(function(){ if(ball) ball.style.transform="scale(1)";},80); } sfxHost("tap"); }
+    mgHit = hit;
+    ball.onclick=hit;
+    ball.addEventListener("touchstart", function(e){ e.preventDefault(); hit(); }, {passive:false});
+    breakIv=setInterval(function(){ seconds--; var e=document.getElementById("mgtime"); if(e)e.textContent=seconds; if(seconds<=0){ clearInterval(breakIv); breakIv=null; running=false; mgHit=null; endBreakGame(taps); } },1000);
+  }
+  function endBreakGame(taps){
+    var bonus=taps*5;
+    var me=players[myId]; if(me){ me.score=(me.score||0)+bonus; me.lastPts=bonus; T.set("players/"+myId, me); }
+    var msg=document.getElementById("mgmsg"); if(msg) msg.innerHTML="Koniec! Zdoby\u0142e\u015b <b>"+bonus+"</b> pkt dla dru\u017cyny. Czekaj na hosta...";
+    var b=document.getElementById("ball"); if(b) b.disabled=true;
+  }
+
+  function renderPlayerTimeout(){
+    clearInterval(timerHandle);
+    app.innerHTML='<div class="card"><div class="player-wait"><div class="big-emoji">🤖</div>'+
+      '<h1>AI TIMEOUT</h1>'+
+      '<p class="lead">Przerwa techniczna! Patrz na <b>główny ekran</b> - host pokazuje AI w akcji na żywo.</p>'+
+      '<p class="muted">Mecz zaraz zostanie wznowiony. Szykuj się na WIELKI FINAŁ!</p></div></div>';
+  }
+
+  function renderPlayerFinal(){
+    clearInterval(timerHandle);
+    var me=players[myId]||{}; var t=teamByCode(myTeam);
+    app.innerHTML='<div class="card"><div class="player-wait"><div class="big-emoji">&#127942;</div>'+
+      '<h1>Koniec gry!</h1><p class="lead">Twoja dru\u017cyna: '+teamFlag(myTeam)+' <b style="color:'+t.color+'">'+t.name+'</b><br>Tw\u00f3j wk\u0142ad: <b>'+(me.score||0)+'</b> pkt</p>'+
+      '<p class="muted">Wyniki dru\u017cyn zobaczysz na g\u0142\u00f3wnym ekranie. Dzi\u0119ki za gr\u0119!</p></div></div>';
+  }
+}
+
+/* ===== DZWIEK (lekki) ===== */
+var _ac=null;
+function sfxHost(type){
+  try{
+    if(!_ac) _ac=new (window.AudioContext||window.webkitAudioContext)();
+    if(_ac.state==="suspended") _ac.resume();
+    var t=_ac.currentTime, o=_ac.createOscillator(), g=_ac.createGain(); o.connect(g); g.connect(_ac.destination);
+    if(type==="tap"){ o.type="sine"; o.frequency.setValueAtTime(520,t); o.frequency.exponentialRampToValueAtTime(180,t+.08); g.gain.setValueAtTime(.18,t); g.gain.exponentialRampToValueAtTime(.001,t+.1); o.start(t); o.stop(t+.11); }
+    else if(type==="reveal"){ o.type="triangle"; o.frequency.setValueAtTime(440,t); o.frequency.exponentialRampToValueAtTime(880,t+.16); g.gain.setValueAtTime(.12,t); g.gain.exponentialRampToValueAtTime(.001,t+.4); o.start(t); o.stop(t+.4); }
+    else if(type==="final"){ [523,659,784,1046].forEach(function(f,i){ var oo=_ac.createOscillator(),gg=_ac.createGain(); oo.connect(gg); gg.connect(_ac.destination); oo.frequency.setValueAtTime(f,t+i*.13); gg.gain.setValueAtTime(.0001,t+i*.13); gg.gain.linearRampToValueAtTime(.16,t+i*.13+.03); gg.gain.exponentialRampToValueAtTime(.001,t+i*.13+.4); oo.start(t+i*.13); oo.stop(t+i*.13+.42); }); }
+    else if(type==="stage"){ o.type="sawtooth"; o.frequency.setValueAtTime(75,t); o.frequency.exponentialRampToValueAtTime(28,t+.6); g.gain.setValueAtTime(.22,t); g.gain.exponentialRampToValueAtTime(.001,t+1); o.start(t); o.stop(t+1.05);
+      var o2=_ac.createOscillator(), g2=_ac.createGain(); o2.connect(g2); g2.connect(_ac.destination); o2.type="triangle"; o2.frequency.setValueAtTime(660,t+.05); o2.frequency.exponentialRampToValueAtTime(1320,t+.5); g2.gain.setValueAtTime(.06,t+.05); g2.gain.exponentialRampToValueAtTime(.001,t+.8); o2.start(t+.05); o2.stop(t+.85); }
+  }catch(e){}
+}
+
+/* ============================================================
+   ROUTER / BOOT
+   ============================================================ */
+function genCode(){ var s="ABCDEFGHJKLMNPQRSTUVWXYZ23456789", c=""; for(var i=0;i<4;i++) c+=s[Math.floor(Math.random()*s.length)]; return c; }
+
+function renderLanding(){
+  var base=location.pathname;
+  app.innerHTML=
+    '<div class="card"><span class="eyebrow gold">&#9917; MUNDIAL INSTREAM GROUP 2026 - LIVE</span>'+
+    '<h1>Wybierz tryb: <span class="glow">Host</span> albo <span class="gold">Gracz</span></h1>'+
+    '<p class="lead">Real-time quiz w stylu Kahoot z reprezentacjami mundialowymi. Host prowadzi na ekranie g\u0142\u00f3wnym (screen-share), gracze g\u0142osuj\u0105 z laptop\u00f3w.</p>'+
+    '<div class="roles">'+
+      '<a class="role host" href="'+base+'?mode=host"><div class="ico">&#128250;</div><h3>Uruchom jako HOST</h3><p>Ekran g\u0142\u00f3wny na spotkanie: pytania, zegar, statystyki na \u017cywo i ranking dru\u017cyn.</p></a>'+
+      '<a class="role" href="'+base+'?mode=player"><div class="ico">&#128241;</div><h3>Do\u0142\u0105cz jako GRACZ</h3><p>Prosty pilot A/B/C/D na Tw\u00f3j laptop. Wpisz ksywk\u0119 i graj dla swojej reprezentacji.</p></a>'+
+    '</div>'+
+    '<div class="note"><b>Tryb lokalny (testowy, bez konfiguracji):</b> otw\u00f3rz HOST w jednej karcie, a GRACZY w kolejnych kartach tej samej przegl\u0105darki - synchronizuj\u0105 si\u0119 automatycznie.<br><br>'+
+    '<b>Tryb online (ka\u017cdy na swoim urz\u0105dzeniu):</b> wklej konfiguracj\u0119 Firebase w kodzie (na g\u00f3rze skryptu), wgraj plik na Netlify/GitHub Pages, a gracze wchodz\u0105 pod <b>?mode=player&amp;code=KOD</b>.</div>'+
+    '</div>';
+}
+
+function showConfigWarning(){
+  var b=document.createElement("div");
+  b.style.cssText="background:#7a1d18;color:#ffe;padding:10px 16px;text-align:center;font-weight:800;font-size:.9rem;position:relative;z-index:30";
+  b.innerHTML="&#9888;&#65039; Config Firebase niekompletny - uzupe\u0142nij <b>apiKey</b> i <b>appId</b> w pliku (Project Settings). Na razie gra dzia\u0142a w trybie LOKALNYM (karty tej samej przegl\u0105darki).";
+  document.body.insertBefore(b, document.body.firstChild);
+}
+function hostCode(){
+  var fromUrl = qs("code");
+  if (fromUrl) return fromUrl.toUpperCase();
+  if (!firebaseReady()) return "LOCAL";
+  try{ var saved = localStorage.getItem("isg_host_code"); if (saved) return saved; }catch(e){}
+  var c = genCode();
+  try{ localStorage.setItem("isg_host_code", c); }catch(e){}
+  return c;
+}
+function boot(){
+  var mode=qs("mode");
+  if (mode && FIREBASE_CONFIG && !firebaseReady() && qs("local")!=="1") showConfigWarning();
+  if (!mode){ renderLanding(); return; }
+  loadFirebase(function(){
+    var code;
+    if (mode==="host"){ code = hostCode(); }
+    else { code = qs("code") || "LOCAL"; }
+    var T = makeTransport(code);
+    if (mode==="host") initHost(T, code);
+    else initPlayer(T, code);
+  });
+}
+boot();
+</script>
+
+</body>
+</html>
